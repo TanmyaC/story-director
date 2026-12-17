@@ -38,6 +38,9 @@ character sheets as references. Layout per animal:
 - optional `art/<animal>/props/prop-*.png`: props on white (car, food), cut out by prep-art.py
 
 Run `python3 -I scripts/prep-art.py art/<animal>` to make clean cutouts in `art/<animal>/cut/` (props from `props/` go to `cut-props/`).
+Then run `python3 -I scripts/rig-wings.py art/<animal>` (needs `pip install opencv-python-headless`) so Ollie can flap his
+wings: it splits owl-front into body + two wings. He then sways them idly, gestures while he talks, flaps fast at the start
+of excited lines ("...!") and dances to the beat in the song. Without these files he is drawn as one still picture.
 If backgrounds are smaller than 1920 px wide, run `models/chatterbox-venv/bin/python -I scripts/upscale-backgrounds.py art/<animal>`
 (Real-ESRGAN, about 2 minutes per image; weights in `models/upscale/RealESRGAN_x4plus.pth` from the Real-ESRGAN GitHub releases).
 It removes the white background and stray slivers, and lines up blink/talk images with their base pose

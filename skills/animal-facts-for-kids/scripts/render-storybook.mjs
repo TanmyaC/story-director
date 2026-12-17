@@ -52,7 +52,10 @@ async function loadArt() {
   const s = IMG['elephant-stand'], c = createCanvas(s.width, s.height), x = c.getContext('2d');
   x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#2E3A4A'; x.fillRect(0, 0, s.width, s.height);
   IMG['elephant-silhouette'] = c;
+  const rig = path.join(artDir, 'cut', 'owl-rig.json');
+  if (fs.existsSync(rig) && IMG['owl-wing-left']) OWL_RIG = JSON.parse(fs.readFileSync(rig, 'utf8'));
 }
+let OWL_RIG = null; // wing pivots from scripts/rig-wings.py; null = owl drawn as one picture
 
 // ---------- Timing helpers ----------
 const sceneIndexAt = t => { const i = timeline.scenes.findIndex(s => t < s.end); return i < 0 ? timeline.scenes.length - 1 : i; };
@@ -98,10 +101,44 @@ function character(ctx, t, { pose, x, y, h, seed = 0, hop = 0, alpha = 1, sx = 1
   if (img) shadow(ctx, x, y, img.width * h / img.height, lift);
   return sprite(ctx, p, x, y - lift, h, { t, seed, alpha, sx, sy, rot, flip });
 }
-function owl(ctx, t, x, y, h, { pose = 'owl-front', hop = 0, alpha = 1 } = {}) {
+// How far Ollie's wings are lifted (degrees): a gentle idle sway, little gestures while he
+// talks, and a quick burst of flaps at the start of an excited line ("...!").
+function wingAngle(t) {
+  let a = 5 + 4 * Math.sin(t * 1.6);
+  if (wordAt(t)) a += 16 * Math.abs(Math.sin(t * Math.PI * 1.4));
+  const s = timeline.segs.find(s => t >= s.start && t < s.start + 1.2);
+  if (s && /!/.test(s.say || '') && !s.sound) a = Math.max(a, 45 * Math.abs(Math.sin((t - s.start) * Math.PI * 3)) * (1 - (t - s.start) / 1.2));
+  return a;
+}
+// Ollie built from body + two wings (scripts/rig-wings.py), so the wings can move.
+function owlRigged(ctx, t, face, x, y, h, { lift = 0, alpha = 1, wing = 0 }) {
+  const body = IMG[`owl-body-${face.replace('owl-', '')}`] || IMG['owl-body-front'];
+  const k = h / body.height, w = body.width * k;
+  shadow(ctx, x, y, w, lift);
+  const breathe = Math.sin(t * 2 * Math.PI / 2.8 + 1) * 0.012;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.translate(x, y - lift);
+  ctx.scale(1 - breathe * 0.5, 1 + breathe);
+  ctx.translate(-w / 2, -h);
+  ctx.drawImage(body, 0, 0, w, h);
+  for (const [side, sign, dt] of [['Left', 1, 0], ['Right', -1, 0.04]]) {
+    const [px, py] = OWL_RIG[`pivot${side}`];
+    const a = (typeof wing === 'function' ? wing(t - dt) : wing) * Math.PI / 180;
+    ctx.save(); ctx.translate(px * w, py * h); ctx.rotate(sign * a); ctx.translate(-px * w, -py * h);
+    ctx.drawImage(IMG[`owl-wing-${side.toLowerCase()}`], 0, 0, w, h);
+    ctx.restore();
+  }
+  ctx.drawImage(IMG['owl-scarf-over'], 0, 0, w, h);
+  ctx.restore();
+  return { x, y, w, h };
+}
+function owl(ctx, t, x, y, h, { pose = 'owl-front', hop = 0, alpha = 1, wing = wingAngle } = {}) {
   let p = pose;
   if (pose === 'owl-front') p = beakOpen(t) ? 'owl-talk' : blinking(t, 1) ? 'owl-blink' : 'owl-front';
-  return character(ctx, t, { pose: p, x, y, h, seed: 1, hop: hop + Math.abs(Math.sin(t * 2.2)) * 3, alpha });
+  hop += Math.abs(Math.sin(t * 2.2)) * 3;
+  if (OWL_RIG && pose === 'owl-front') return owlRigged(ctx, t, p, x, y, h, { lift: Math.max(0, hop), alpha, wing });
+  return character(ctx, t, { pose: p, x, y, h, seed: 1, hop, alpha });
 }
 // Pose sequence with soft crossfades: keys = [[time, pose], ...] (absolute times).
 function posed(ctx, t, keys, opts, fade = 0.22) {
@@ -282,7 +319,8 @@ const SCENES = {
       if (line === 2 && r) D.drawDrops(ctx, r.x + r.w * 0.36, r.y - r.h * 0.92, t, 1.2);
       const cols = ['#FF8A3D', '#4BA3E3', '#58B947', '#E85D9E'];
       for (let i = 0; i < 6; i++) { const u = (lt * 0.3 + i / 6) % 1; ctx.save(); ctx.globalAlpha = 1 - u; D.drawNote(ctx, 200 + i * 170, 320 - u * 200 + Math.sin(u * 8) * 10, 1, cols[i % 4]); ctx.restore(); }
-      character(ctx, t, { pose: 'owl-wave', x: 190, y: 600, h: 210, seed: 1, hop: beat * 10 });
+      if (OWL_RIG) owl(ctx, t, 190, 600, 230, { hop: beat * 10, wing: u => 8 + 32 * Math.abs(Math.sin((u - sc.start) * Math.PI * 1.8)) });
+      else character(ctx, t, { pose: 'owl-wave', x: 190, y: 600, h: 210, seed: 1, hop: beat * 10 });
     },
   },
   recap: {
