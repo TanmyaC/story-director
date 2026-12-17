@@ -380,7 +380,7 @@ async function main() {
   const stamp = s => new Date(s * 1000).toISOString().slice(11, 23);
   timeline.segs.filter(s => s.say && s.start < duration).forEach(s => vtt.push(`${stamp(s.start)} --> ${stamp(Math.min(s.speechEnd + 0.3, duration))}`, s.say, ''));
   fs.writeFileSync(path.join(outDir, `${ep.id}.vtt`), vtt.join('\n'));
-  fs.writeFileSync(path.join(outDir, 'description.txt'), [ep.title, '', ...(ep.recap_items || []).map(r => `• ${r}`), '', 'Music: ' + (ep.music?.credit || 'none'), ''].join('\n'));
+  fs.writeFileSync(path.join(outDir, 'description.txt'), [ep.title, '', ...(ep.recap_items || []).map(r => `• ${r}`), '', 'Music: ' + (ep.music?.credit || 'none'), ...(ep.animal.soundCredit ? ['Sound: ' + ep.animal.soundCredit] : []), ''].join('\n'));
   console.log(`Done: ${final} (${duration.toFixed(1)}s)`);
 }
 main().catch(e => { console.error(e.stack || e.message); process.exit(1); });
