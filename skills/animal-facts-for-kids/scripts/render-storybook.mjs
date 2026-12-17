@@ -216,10 +216,6 @@ const SCENES = {
       const r = character(ctx, t, { pose: splashing ? 'elephant-spray' : 'elephant-stand', blinkPose: splashing ? null : 'elephant-blink', x: 600, y: 570, h: 400, seed: 2, hop: splashing ? Math.abs(Math.sin(t * 3)) * 6 : 0 });
       if (splashing && r) {
         D.drawDrops(ctx, r.x + r.w * 0.36, r.y - r.h * 0.92, t, 1.2);
-        // A few muddy splats landing on her back.
-        ctx.save(); ctx.fillStyle = 'rgba(122, 88, 56, 0.55)';
-        for (let i = 0; i < 5; i++) { const u = clamp((t - splashSeg.start - 1.5 - i * 0.5) / 0.3); if (u <= 0) continue; ctx.beginPath(); ctx.ellipse(r.x - r.w * 0.2 + i * 24, r.y - r.h * 0.62 + (i % 2) * 18, 14 * u, 9 * u, 0.3, 0, Math.PI * 2); ctx.fill(); }
-        ctx.restore();
       }
       D.label(ctx, 'wrinkly skin', 980, 160, 46, clamp((lt - 0.4) / 0.5), '#B07A45');
     },
