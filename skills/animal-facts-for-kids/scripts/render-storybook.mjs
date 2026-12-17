@@ -30,7 +30,7 @@ GlobalFonts.registerFromPath(path.join(UPSTREAM, 'fonts', 'Nunito.ttf'), 'Nunito
 const extraFonts = path.join(SKILL, 'assets', 'fonts');
 if (fs.existsSync(extraFonts)) for (const f of fs.readdirSync(extraFonts)) if (f.endsWith('.ttf')) GlobalFonts.registerFromPath(path.join(extraFonts, f), 'Nunito');
 
-const timeline = buildTimeline(ep, { outDir, allowEstimate: flag('--preview-silent') });
+const timeline = buildTimeline(ep, { outDir, allowEstimate: flag('--preview-silent'), skillRoot: SKILL });
 if (timeline.estimated) console.warn('! Voice not available: timings are estimated and the preview has no narration.');
 const fps = 30;
 const scale = flag('--720p') ? 1 : 1.5;

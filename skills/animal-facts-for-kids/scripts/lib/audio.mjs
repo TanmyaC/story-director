@@ -79,15 +79,65 @@ export function speak(text, { voice, rate, cacheDir, allowEstimate }) {
 }
 
 // Build an absolute timeline from the episode's segments.
-export function buildTimeline(ep, { outDir, allowEstimate }) {
+// ---------- Chatterbox (expressive, free, local) ----------
+// Mood -> emotion intensity (exaggeration) and pacing (cfg: lower = livelier).
+const MOODS = {
+  excited: { exaggeration: 0.85, cfg: 0.3 },
+  happy: { exaggeration: 0.7, cfg: 0.4 },
+  curious: { exaggeration: 0.62, cfg: 0.42 },
+  whisper: { exaggeration: 0.35, cfg: 0.5 },
+  calm: { exaggeration: 0.5, cfg: 0.5 },
+  sing: { exaggeration: 0.9, cfg: 0.3 },
+};
+const FACT_SCENES = new Set(['big', 'trunk', 'ears', 'legs', 'eat', 'baby', 'recap']);
+export function moodFor(s) {
+  if (s.mood) return s.mood;
+  const text = s.say.trim();
+  if (s.scene === 'song' && s.line) return 'sing';
+  if (/^shh/i.test(text)) return 'whisper';
+  if (FACT_SCENES.has(s.scene)) return /\?$/.test(text) ? 'curious' : /!$/.test(text) ? 'happy' : 'calm';
+  return /\?$/.test(text) ? 'curious' : /!$/.test(text) ? 'excited' : 'happy';
+}
+function chatterboxAll(ep, skillRoot, cacheDir) {
+  const ref = path.resolve(skillRoot, ep.tts.reference);
+  const py = path.join(skillRoot, 'models', 'chatterbox-venv', 'bin', 'python');
+  if (!fs.existsSync(py)) throw new Error('Chatterbox is not installed: see SKILL.md (Voice).');
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const refHash = crypto.createHash('sha1').update(fs.readFileSync(ref)).digest('hex').slice(0, 8);
+  const results = new Map(), jobs = [];
+  for (const s of ep.segments.filter(x => x.say)) {
+    const m = MOODS[moodFor(s)] || MOODS.happy;
+    const key = crypto.createHash('sha1').update(`cb|${refHash}|${m.exaggeration}|${m.cfg}|${s.say}`).digest('hex').slice(0, 16);
+    const wav = path.join(cacheDir, `${key}.wav`), json = path.join(cacheDir, `${key}.cb.json`);
+    results.set(s, { wav, json });
+    if (!(fs.existsSync(wav) && fs.existsSync(json)) && !jobs.some(j => j.wav === wav)) jobs.push({ text: s.say, wav, json, ...m });
+  }
+  if (jobs.length) {
+    const spec = path.join(cacheDir, 'jobs.json');
+    fs.writeFileSync(spec, JSON.stringify({ reference: ref, jobs }));
+    console.log(`Making ${jobs.length} narration lines with Chatterbox (slow on CPU, cached afterwards)...`);
+    execFileSync(py, ['-I', path.join(skillRoot, 'scripts', 'tts-chatterbox.py'), spec], {
+      stdio: ['ignore', 'inherit', 'inherit'], env: { ...process.env, HF_HOME: path.join(skillRoot, 'models', 'hf'), HF_HUB_DISABLE_XET: '1' },
+    });
+  }
+  const out = new Map();
+  for (const [s, r] of results) {
+    const info = JSON.parse(fs.readFileSync(r.json, 'utf8'));
+    out.set(s, { file: r.wav, words: info.words, duration: info.duration });
+  }
+  return out;
+}
+
+export function buildTimeline(ep, { outDir, allowEstimate, skillRoot }) {
   const cacheDir = path.join(outDir, 'tts');
   const lead = 0.6;
+  const cb = ep.tts?.engine === 'chatterbox' ? chatterboxAll(ep, skillRoot, cacheDir) : null;
   let t = lead;
   const segs = [];
   let estimated = false;
   for (const [i, s] of ep.segments.entries()) {
     if (s.say) {
-      const r = speak(s.say, { voice: ep.voice, rate: ep.rate, cacheDir, allowEstimate });
+      const r = cb ? cb.get(s) : speak(s.say, { voice: ep.voice, rate: ep.rate, cacheDir, allowEstimate });
       if (!r.file) estimated = true;
       const words = alignTokens(s.say, r.words).map(w => ({ ...w, start: w.start + t }));
       const end = t + r.duration;

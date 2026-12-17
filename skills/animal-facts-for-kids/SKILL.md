@@ -44,6 +44,26 @@ so only the eyes or beak change. Check that nothing touches the image edges befo
 For a new animal, copy the elephant scenes in `scripts/render-storybook.mjs` and map its poses
 to the fact scenes. Keep Ollie, captions, fonts and pacing unchanged.
 
+## Voice
+
+Ollie's narration uses **Chatterbox** (free, open source, MIT), copying the reference voice in
+`assets/voices/ollie-reference.mp3` so every episode sounds like the same host. Each line's emotion
+comes from its mood: set `"mood"` on a segment (`excited`, `happy`, `curious`, `whisper`, `calm`, `sing`),
+or leave it out and it is picked automatically (`!` excited, `?` curious, facts calm, song lines sing).
+Lines are cached in `out/<id>/tts/`; change a line's text or mood and only that line is remade.
+If one take sounds odd, add `"mood"` or reword it slightly and re-render.
+
+One-time install (about 2 GB, kept out of git under `models/`):
+
+```
+python3 -m venv models/chatterbox-venv
+models/chatterbox-venv/bin/pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchaudio==2.6.0
+models/chatterbox-venv/bin/pip install chatterbox-tts
+```
+
+On CPU it makes roughly 1 second of speech per 5 seconds (about 15 minutes per episode).
+Remove the `"tts"` block from an episode to fall back to the faster Edge voice (`voice`, `rate`).
+
 ## Hindi
 
 Copy the episode, translate `say` lines into simple spoken Hindi (Hindustani, not formal Sanskritised Hindi),

@@ -4,6 +4,10 @@
   "title": "Elephant Facts for Kids | Big Ears, Long Trunk! | Ollie's Animal Friends",
   "voice": "en-US-JennyNeural",
   "rate": "-12%",
+  "tts": {
+    "engine": "chatterbox",
+    "reference": "assets/voices/ollie-reference.mp3"
+  },
   "animal": {
     "kind": "elephant",
     "name": "Elephant",
@@ -14,65 +18,268 @@
     "background": "savanna"
   },
   "facts_checked": [
-    { "claim": "Elephants are the largest living land animals.", "source": "Britannica: elephant; National Geographic Kids: African elephant" },
-    { "claim": "The trunk is the elephant's nose (fused nose and upper lip); used to smell, grab food and spray water.", "source": "San Diego Zoo Wildlife Alliance: elephant fact sheet" },
-    { "claim": "Elephants flap their large ears to help cool down.", "source": "San Diego Zoo Wildlife Alliance; WWF elephant page" },
-    { "claim": "Elephants have four legs.", "source": "Common knowledge" },
-    { "claim": "Elephants eat plants: grass, leaves, bark, fruit; they eat a lot every day.", "source": "National Geographic Kids: African elephant" },
-    { "claim": "A baby elephant is called a calf and lives in a family herd that cares for it.", "source": "WWF; San Diego Zoo Wildlife Alliance" }
+    {
+      "claim": "Elephants are the largest living land animals.",
+      "source": "Britannica: elephant; National Geographic Kids: African elephant"
+    },
+    {
+      "claim": "The trunk is the elephant's nose (fused nose and upper lip); used to smell, grab food and spray water.",
+      "source": "San Diego Zoo Wildlife Alliance: elephant fact sheet"
+    },
+    {
+      "claim": "Elephants flap their large ears to help cool down.",
+      "source": "San Diego Zoo Wildlife Alliance; WWF elephant page"
+    },
+    {
+      "claim": "Elephants have four legs.",
+      "source": "Common knowledge"
+    },
+    {
+      "claim": "Elephants eat plants: grass, leaves, bark, fruit; they eat a lot every day.",
+      "source": "National Geographic Kids: African elephant"
+    },
+    {
+      "claim": "A baby elephant is called a calf and lives in a family herd that cares for it.",
+      "source": "WWF; San Diego Zoo Wildlife Alliance"
+    }
   ],
   "segments": [
-    { "scene": "intro",   "say": "Hello, friends! It's me, Ollie the Owl! Hoo, hoo!", "pause": 0.6 },
-    { "scene": "intro",   "say": "Are you ready to meet a new animal friend today? Yay! Let's go!", "pause": 0.8 },
-
-    { "scene": "mystery", "say": "Shh. Listen. What sound is that?", "pause": 0.4 },
-    { "scene": "mystery", "sound": "animal", "dur": 2.4 },
-    { "scene": "mystery", "say": "Who makes that big, loud sound? Hmm. Let's find out!", "pause": 0.6 },
-
-    { "scene": "reveal",  "say": "It's an elephant!", "pause": 0.8, "big": "ELEPHANT" },
-    { "scene": "reveal",  "say": "Can you say elephant?", "pause": 2.2, "big": "ELEPHANT" },
-    { "scene": "reveal",  "say": "Elephant! Great job!", "pause": 0.8, "big": "ELEPHANT" },
-
-    { "scene": "big",     "say": "Elephants are very, very big.", "pause": 0.6, "label": "BIG!" },
-    { "scene": "big",     "say": "They are the biggest animals that live on land. An elephant is even bigger than a car!", "pause": 0.8, "label": "BIG!" },
-    { "scene": "big",     "say": "Elephants are big!", "pause": 1.0, "label": "BIG!" },
-
-    { "scene": "trunk",   "say": "Look at this long nose. It is called a trunk.", "pause": 0.6, "label": "trunk" },
-    { "scene": "trunk",   "say": "Can you say trunk?", "pause": 2.0, "label": "trunk" },
-    { "scene": "trunk",   "say": "Trunk! The elephant uses its trunk to smell, to pick up food, and to spray water. Splash, splash!", "pause": 1.0, "label": "trunk" },
-
-    { "scene": "ears",    "say": "Elephants have big, floppy ears.", "pause": 0.6, "label": "ears" },
-    { "scene": "ears",    "say": "When it is hot, they flap their ears to cool down. Flap, flap, flap!", "pause": 0.6, "label": "ears" },
-    { "scene": "ears",    "say": "Can you flap your arms like big elephant ears?", "pause": 2.4, "label": "ears" },
-
-    { "scene": "legs",    "say": "How many legs does an elephant have? Let's count together!", "pause": 0.6, "count": 0 },
-    { "scene": "legs",    "say": "One.", "pause": 0.7, "count": 1 },
-    { "scene": "legs",    "say": "Two.", "pause": 0.7, "count": 2 },
-    { "scene": "legs",    "say": "Three.", "pause": 0.7, "count": 3 },
-    { "scene": "legs",    "say": "Four!", "pause": 0.7, "count": 4 },
-    { "scene": "legs",    "say": "An elephant has four legs. Stomp, stomp, stomp!", "pause": 1.0, "count": 4 },
-
-    { "scene": "eat",     "say": "What do elephants eat? They eat plants!", "pause": 0.6, "label": "yum!" },
-    { "scene": "eat",     "say": "Grass, leaves, and fruit. Yum, yum! Elephants eat lots and lots of food every day.", "pause": 1.0, "label": "yum!" },
-
-    { "scene": "baby",    "say": "And look who is here! A baby elephant is called a calf.", "pause": 0.6, "label": "calf" },
-    { "scene": "baby",    "say": "Can you say calf?", "pause": 2.0, "label": "calf" },
-    { "scene": "baby",    "say": "Calf! The calf stays close to its mommy. Elephant families take care of each other.", "pause": 1.0, "label": "calf" },
-
-    { "scene": "song",    "say": "Let's sing the elephant song!", "pause": 0.5 },
-    { "scene": "song",    "say": "Big, big elephant, stomp, stomp, stomp!", "pause": 0.4, "line": 1 },
-    { "scene": "song",    "say": "Long, long trunk, splash, splash, splash!", "pause": 0.4, "line": 2 },
-    { "scene": "song",    "say": "Big, floppy ears, flap, flap, flap!", "pause": 0.4, "line": 3 },
-    { "scene": "song",    "say": "Big, big elephant, stomp, stomp, stomp!", "pause": 1.0, "line": 4 },
-
-    { "scene": "recap",   "say": "Today we learned. Elephants are very big.", "pause": 0.6, "recap": 1 },
-    { "scene": "recap",   "say": "They have a long trunk.", "pause": 0.6, "recap": 2 },
-    { "scene": "recap",   "say": "They flap their big ears.", "pause": 0.6, "recap": 3 },
-    { "scene": "recap",   "say": "And they have four legs! What a wonderful animal!", "pause": 1.0, "recap": 4 },
-
-    { "scene": "outro",   "say": "Thank you for learning with me! Next time, we will meet an animal that goes roar!", "pause": 0.6 },
-    { "scene": "outro",   "say": "Who could that be? See you soon, friends! Bye, bye! Hoo, hoo!", "pause": 1.5 }
+    {
+      "scene": "intro",
+      "say": "Hello, friends! It's me, Ollie the Owl! Hoo, hoo!",
+      "pause": 0.6
+    },
+    {
+      "scene": "intro",
+      "say": "Are you ready to meet a new animal friend today? Yay! Let's go!",
+      "pause": 0.8
+    },
+    {
+      "scene": "mystery",
+      "say": "Shh. Listen. What sound is that?",
+      "pause": 0.4
+    },
+    {
+      "scene": "mystery",
+      "sound": "animal",
+      "dur": 2.4
+    },
+    {
+      "scene": "mystery",
+      "say": "Who makes that big, loud sound? Hmm. Let's find out!",
+      "pause": 0.6
+    },
+    {
+      "scene": "reveal",
+      "say": "It's an elephant!",
+      "pause": 0.8,
+      "big": "ELEPHANT"
+    },
+    {
+      "scene": "reveal",
+      "say": "Can you say elephant?",
+      "pause": 2.2,
+      "big": "ELEPHANT"
+    },
+    {
+      "scene": "reveal",
+      "say": "Elephant! Great job!",
+      "pause": 0.8,
+      "big": "ELEPHANT"
+    },
+    {
+      "scene": "big",
+      "say": "Elephants are very, very big.",
+      "pause": 0.6,
+      "label": "BIG!"
+    },
+    {
+      "scene": "big",
+      "say": "They are the biggest animals that live on land. An elephant is even bigger than a car!",
+      "pause": 0.8,
+      "label": "BIG!"
+    },
+    {
+      "scene": "big",
+      "say": "Elephants are big!",
+      "pause": 1.0,
+      "label": "BIG!"
+    },
+    {
+      "scene": "trunk",
+      "say": "Look at this long nose. It is called a trunk.",
+      "pause": 0.6,
+      "label": "trunk"
+    },
+    {
+      "scene": "trunk",
+      "say": "Can you say trunk?",
+      "pause": 2.0,
+      "label": "trunk"
+    },
+    {
+      "scene": "trunk",
+      "say": "Trunk! The elephant uses its trunk to smell, to pick up food, and to spray water. Splash, splash!",
+      "pause": 1.0,
+      "label": "trunk"
+    },
+    {
+      "scene": "ears",
+      "say": "Elephants have big, floppy ears.",
+      "pause": 0.6,
+      "label": "ears"
+    },
+    {
+      "scene": "ears",
+      "say": "When it is hot, they flap their ears to cool down. Flap, flap, flap!",
+      "pause": 0.6,
+      "label": "ears"
+    },
+    {
+      "scene": "ears",
+      "say": "Can you flap your arms like big elephant ears?",
+      "pause": 2.4,
+      "label": "ears"
+    },
+    {
+      "scene": "legs",
+      "say": "How many legs does an elephant have? Let's count together!",
+      "pause": 0.6,
+      "count": 0
+    },
+    {
+      "scene": "legs",
+      "say": "One.",
+      "pause": 0.7,
+      "count": 1
+    },
+    {
+      "scene": "legs",
+      "say": "Two.",
+      "pause": 0.7,
+      "count": 2
+    },
+    {
+      "scene": "legs",
+      "say": "Three.",
+      "pause": 0.7,
+      "count": 3
+    },
+    {
+      "scene": "legs",
+      "say": "Four!",
+      "pause": 0.7,
+      "count": 4
+    },
+    {
+      "scene": "legs",
+      "say": "An elephant has four legs. Stomp, stomp, stomp!",
+      "pause": 1.0,
+      "count": 4
+    },
+    {
+      "scene": "eat",
+      "say": "What do elephants eat? They eat plants!",
+      "pause": 0.6,
+      "label": "yum!"
+    },
+    {
+      "scene": "eat",
+      "say": "Grass, leaves, and fruit. Yum, yum! Elephants eat lots and lots of food every day.",
+      "pause": 1.0,
+      "label": "yum!"
+    },
+    {
+      "scene": "baby",
+      "say": "And look who is here! A baby elephant is called a calf.",
+      "pause": 0.6,
+      "label": "calf"
+    },
+    {
+      "scene": "baby",
+      "say": "Can you say calf?",
+      "pause": 2.0,
+      "label": "calf"
+    },
+    {
+      "scene": "baby",
+      "say": "Calf! The calf stays close to its mommy. Elephant families take care of each other.",
+      "pause": 1.0,
+      "label": "calf"
+    },
+    {
+      "scene": "song",
+      "say": "Let's sing the elephant song!",
+      "pause": 0.5
+    },
+    {
+      "scene": "song",
+      "say": "Big, big elephant, stomp, stomp, stomp!",
+      "pause": 0.4,
+      "line": 1
+    },
+    {
+      "scene": "song",
+      "say": "Long, long trunk, splash, splash, splash!",
+      "pause": 0.4,
+      "line": 2
+    },
+    {
+      "scene": "song",
+      "say": "Big, floppy ears, flap, flap, flap!",
+      "pause": 0.4,
+      "line": 3
+    },
+    {
+      "scene": "song",
+      "say": "Big, big elephant, stomp, stomp, stomp!",
+      "pause": 1.0,
+      "line": 4
+    },
+    {
+      "scene": "recap",
+      "say": "Today we learned. Elephants are very big.",
+      "pause": 0.6,
+      "recap": 1
+    },
+    {
+      "scene": "recap",
+      "say": "They have a long trunk.",
+      "pause": 0.6,
+      "recap": 2
+    },
+    {
+      "scene": "recap",
+      "say": "They flap their big ears.",
+      "pause": 0.6,
+      "recap": 3
+    },
+    {
+      "scene": "recap",
+      "say": "And they have four legs! What a wonderful animal!",
+      "pause": 1.0,
+      "recap": 4
+    },
+    {
+      "scene": "outro",
+      "say": "Thank you for learning with me! Next time, we will meet an animal that goes roar!",
+      "pause": 0.6
+    },
+    {
+      "scene": "outro",
+      "say": "Who could that be? See you soon, friends! Bye, bye! Hoo, hoo!",
+      "pause": 1.5
+    }
   ],
-  "recap_items": ["Very big", "Long trunk", "Floppy ears", "Four legs"],
-  "music": { "file": "bgm-carefree.mp3", "volume": 0.10, "credit": "\"Carefree\" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0" }
+  "recap_items": [
+    "Very big",
+    "Long trunk",
+    "Floppy ears",
+    "Four legs"
+  ],
+  "music": {
+    "file": "bgm-carefree.mp3",
+    "volume": 0.1,
+    "credit": "\"Carefree\" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0"
+  }
 }
