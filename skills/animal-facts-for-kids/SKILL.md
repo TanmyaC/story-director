@@ -1,0 +1,62 @@
+---
+name: animal-facts-for-kids
+description: "Make calm, fact-checked 3-4 minute animal-fact episodes for 2-5 year olds (English or Hindi) in the fixed 'Ollie's Animal Friends' template: host owl, one animal, 4 facts, call-and-response pauses, counting, a chant, recap. Use when asked for a new animal episode, a Hindi version, or changes to this channel's template."
+---
+
+# Ollie's Animal Friends: episode template
+
+One episode = one JSON file in `episodes/`. The renderer reads nothing else.
+Never change the look, host, structure or pacing per episode; only the animal and its facts change.
+
+## Make a new episode
+
+1. **Pick the animal.** Prefer animals toddlers already know first (cow, dog, cat, duck, lion), then wild, ocean, insects.
+2. **Draft facts and get them checked.** 4 facts, each something a 2-5 year old can see or copy
+   (size, body part, sound, food, movement, babies). Record every claim and a reputable source
+   (National Geographic Kids, Britannica, a zoo or WWF page) in `facts_checked`. No fact without a source.
+   Avoid scary content (hunting, death), and "fun facts" that are myths.
+3. **Copy `episodes/elephant.json`** and keep the scene order:
+   `intro → mystery (sound) → reveal → 4 fact scenes → legs (counting) → baby → song → recap → outro`.
+4. **Write for toddlers:**
+   - Short sentences, about 5-9 words. Simple words only.
+   - Say the animal's name 5+ times. Say each fact twice.
+   - Every fact scene asks the child to **say**, **copy** or **count** something, followed by a `pause` of 2.0-2.4 s.
+   - Slow, warm voice: `rate` around `-12%`. No sarcasm, no fast jokes.
+   - Target 330-420 spoken words, which renders at 3-4 minutes.
+5. **Get the user's approval** of the script before rendering the full episode.
+6. **Render**, check the stills, then the video (see below).
+7. **Before publishing:** replace the placeholder animal call with a real CC0 recording
+   (`animal.soundFile`), mark the upload **Made for Kids**, and paste `out/<id>/description.txt` (it includes the music credit).
+
+## New animals
+
+Each animal needs a draw function in `scripts/lib/draw.mjs` (see `drawElephant`) with the same
+rounded, thick-outline, flat-colour style, plus poses for its fact scenes (e.g. `trunkUp`, `earFlap`).
+Add its scenes to `SCENES` in `scripts/render-episode.mjs` and its camera to `CAM`.
+Keep Ollie (the host), the background, caption and fonts unchanged.
+
+## Hindi
+
+Copy the episode, translate `say` lines into simple spoken Hindi (Hindustani, not formal Sanskritised Hindi),
+set `"language": "hi"`, `"voice": "hi-IN-SwaraNeural"` and translate the on-screen labels.
+Add a Devanagari font (e.g. Noto Sans Devanagari, OFL) to `assets/fonts/`; the renderer loads any TTF there.
+Publish Hindi on its own channel.
+
+## Commands
+
+Run from this folder, once: `npm install` and `pip install edge-tts`.
+
+```
+node scripts/render-episode.mjs episodes/elephant.json --stills          # one PNG per scene (fast check)
+node scripts/render-episode.mjs episodes/elephant.json --seconds 30      # first 30 s with voice
+node scripts/render-episode.mjs episodes/elephant.json                   # full 1080p episode
+node scripts/render-episode.mjs episodes/elephant.json --preview-silent  # no voice (offline)
+```
+
+Output lands in `out/<id>/`: `<id>.mp4`, `<id>.vtt` (upload as captions), `description.txt`.
+
+## Quality bar (keep it light)
+
+- Look at the `--stills` sheet: nothing overlaps the caption, the animal reads clearly, labels are spelled right.
+- Watch the full video once at 1x with sound: voice clear over music, pauses long enough to answer, no sudden loud sounds.
+- Calm pacing: no flashing, no fast cuts, no shaking camera. One idea per scene.

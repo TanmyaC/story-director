@@ -1,0 +1,10 @@
+{
+  "name": "animal-facts-for-kids-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Template renderer for calm, toddler-friendly animal-fact episodes",
+  "engines": {"node": ">=20"},
+  "dependencies": {"@napi-rs/canvas": "0.1.100"},
+  "scripts": {"render": "node scripts/render-episode.mjs"}
+}
