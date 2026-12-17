@@ -3,7 +3,7 @@
 
   python3 -I scripts/prep-art.py art/elephant
 
-Reads <art>/poses/*.png (characters on white), writes <art>/cut/*.png (RGBA, trimmed)
+Reads <art>/poses/*.png and <art>/props/*.png (on white), writes <art>/cut/ and <art>/cut-props/ (RGBA, trimmed)
 and <art>/cut/manifest.json. Blink/talk variants are aligned to their base pose and
 only the eyes/beak are swapped in, so switching frames never makes a character jump.
 """
@@ -52,7 +52,7 @@ def cutout(path):
         y0, y1, x0, x1 = s[0].start, s[0].stop, s[1].start, s[1].stop
         touches = y0 == 0 or x0 == 0 or y1 == h or x1 == w
         inside = x0 >= mx0 - ex and x1 <= mx1 + ex and y0 >= my0 - ey and y1 <= my1 + ey
-        if i == main or (inside and not touches and Path(path).stem in KEEP_EXTRAS):
+        if i == main or (inside and not touches and (Path(path).stem in KEEP_EXTRAS or Path(path).stem.startswith('prop-'))):
             keep |= comp == i
     # Soft edge: pixels near the background get alpha from how far they are from white,
     # then are un-blended from white so no pale fringe remains.
@@ -144,6 +144,14 @@ def main(art):
         manifest.setdefault('poses', {})[name] = {'w': img.width, 'h': img.height}
     if 'elephant-stand' in cuts:
         manifest['feet'] = feet(cuts['elephant-stand'])
+    # Props (car, food...) are cut out the same way into cut-props/.
+    props = sorted((art / 'props').glob('*.png')) if (art / 'props').exists() else []
+    if props:
+        (art / 'cut-props').mkdir(exist_ok=True)
+        for p in props:
+            img = cutout(p)
+            img.save(art / 'cut-props' / p.name)
+            manifest.setdefault('props', {})[p.stem] = {'w': img.width, 'h': img.height}
     (out / 'manifest.json').write_text(json.dumps(manifest, indent=2))
     print(json.dumps(manifest, indent=2))
 

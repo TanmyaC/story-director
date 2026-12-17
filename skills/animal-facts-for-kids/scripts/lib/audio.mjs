@@ -215,9 +215,13 @@ export function mixSoundtrack({ ep, timeline, outDir, skillRoot, audioLib, targe
     filters.push(`[${idx}:a]aresample=44100,aformat=channel_layouts=stereo,volume=${vol},adelay=${ms}|${ms}[a${idx}]`);
     labels.push(`[a${idx}]`);
   };
-  const animalSound = ep.animal.soundFile
-    ? path.resolve(skillRoot, ep.animal.soundFile)
-    : synthAnimalSound(ep.animal.sound, path.join(outDir, `animal-${ep.animal.sound}.wav`));
+  // A real recording (animal.soundFile) is trimmed of leading silence, capped at 3 s and levelled.
+  let animalSound;
+  if (ep.animal.soundFile) {
+    animalSound = path.join(outDir, 'animal-real.wav');
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.resolve(skillRoot, ep.animal.soundFile), '-af',
+      'silenceremove=start_periods=1:start_threshold=-40dB,atrim=0:3,afade=t=out:st=2.6:d=0.4,loudnorm=I=-18:TP=-2,aresample=44100', '-ac', '2', animalSound]);
+  } else animalSound = synthAnimalSound(ep.animal.sound, path.join(outDir, `animal-${ep.animal.sound}.wav`));
   const boing = path.join(audioLib, 'ez-boings', 'bing_01_0.mp3');
   const pop = path.join(audioLib, 'ez-boings', 'bing_02.mp3');
   for (const s of timeline.segs) {

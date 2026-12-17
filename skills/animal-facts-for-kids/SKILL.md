@@ -25,8 +25,8 @@ Never change the look, host, structure or pacing per episode; only the animal an
    - Target 330-420 spoken words, which renders at 3-4 minutes.
 5. **Get the user's approval** of the script before rendering the full episode.
 6. **Render**, check the stills, then the video (see below).
-7. **Before publishing:** replace the placeholder animal call with a real CC0 recording
-   (`animal.soundFile`), mark the upload **Made for Kids**, and paste `out/<id>/description.txt` (it includes the music credit).
+7. **Before publishing:** replace the placeholder animal call with a real recording that allows commercial use
+   (save it in `assets/sounds/`, set `animal.soundFile`; it is trimmed and levelled automatically), mark the upload **Made for Kids**, and paste `out/<id>/description.txt` (it includes the music credit).
 
 ## Art (storybook style)
 
@@ -35,9 +35,11 @@ character sheets as references. Layout per animal:
 
 - `art/<animal>/poses/*.png`: one character per image on white (owl-front/blink/talk/wave/listen, <animal>-stand/blink/... poses)
 - `art/<animal>/backgrounds/bg-*.png`: wide 16:9 paintings, no characters
-- optional `art/<animal>/cut-props/prop-*.png`: transparent props (car, food)
+- optional `art/<animal>/props/prop-*.png`: props on white (car, food), cut out by prep-art.py
 
-Run `python3 -I scripts/prep-art.py art/<animal>` to make clean cutouts in `art/<animal>/cut/`.
+Run `python3 -I scripts/prep-art.py art/<animal>` to make clean cutouts in `art/<animal>/cut/` (props from `props/` go to `cut-props/`).
+If backgrounds are smaller than 1920 px wide, run `models/chatterbox-venv/bin/python -I scripts/upscale-backgrounds.py art/<animal>`
+(Real-ESRGAN, about 2 minutes per image; weights in `models/upscale/RealESRGAN_x4plus.pth` from the Real-ESRGAN GitHub releases).
 It removes the white background and stray slivers, and lines up blink/talk images with their base pose
 so only the eyes or beak change. Check that nothing touches the image edges before accepting a pose.
 

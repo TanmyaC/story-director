@@ -40,7 +40,12 @@ const duration = Math.min(timeline.duration, Number(opt('--seconds', Infinity)))
 const IMG = {};
 async function loadArt() {
   for (const f of fs.readdirSync(path.join(artDir, 'cut'))) if (f.endsWith('.png')) IMG[f.slice(0, -4)] = await loadImage(path.join(artDir, 'cut', f));
-  for (const f of fs.readdirSync(path.join(artDir, 'backgrounds'))) if (f.endsWith('.png')) IMG[f.slice(0, -4)] = await loadImage(path.join(artDir, 'backgrounds', f));
+  // Prefer the sharpened backgrounds from upscale-backgrounds.py when present.
+  for (const f of fs.readdirSync(path.join(artDir, 'backgrounds'))) {
+    if (!f.endsWith('.png')) continue;
+    const hd = path.join(artDir, 'backgrounds-hd', f.replace(/\.png$/, '.jpg'));
+    IMG[f.slice(0, -4)] = await loadImage(fs.existsSync(hd) ? hd : path.join(artDir, 'backgrounds', f));
+  }
   const props = path.join(artDir, 'cut-props');
   if (fs.existsSync(props)) for (const f of fs.readdirSync(props)) if (f.endsWith('.png')) IMG[f.slice(0, -4)] = await loadImage(path.join(props, f));
   // Dark silhouette for the mystery scene.

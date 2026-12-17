@@ -72,10 +72,20 @@ Start each with: **"Wide 16:9 background scene for a toddler show, no animals, n
 
 ---
 
-## Step 4: props (2 images, plain pure white background)
-| File | Prompt (+ style block) |
-|---|---|
-| `prop-car.png` | A small cute rounded red toy-like car, side view facing left, no driver, plain pure white background. |
-| `prop-food.png` | A small friendly pile of elephant food: green leafy branches, grass, a few apples and bananas, plain pure white background. |
+## Step 4: props (2 images): save into `art/elephant/props/`
+
+Attach `elephant-sheet.png` so the style matches. Make each prop **on its own** and use the image's Download button.
+
+### `prop-car.png`
+```
+Using the attached character sheet only as a style reference, draw a single small cute toy-like car for a toddler picture book: chubby rounded shape, cherry-red body, two round black wheels with grey hubs, light-blue windows, no driver, no people, no text or numbers. Side view, the car faces LEFT. Full object visible with plenty of empty space around it; nothing touches the edges. Plain pure white background, no ground shadow.
+Style: soft children's picture-book illustration for toddlers, gentle watercolor and colored-pencil texture, rounded chubby shapes, thin warm-brown outlines, warm pastel colors, soft daylight, cozy and calm, high detail, clean edges.
+```
+
+### `prop-food.png`
+```
+Using the attached character sheet only as a style reference, draw a small friendly pile of elephant food for a toddler picture book: a few leafy green branches, a tuft of grass, two red apples and a small bunch of yellow bananas, all touching in one neat pile. No animals, no text. Full pile visible with plenty of empty space around it; nothing touches the edges. Plain pure white background, no ground shadow.
+Style: soft children's picture-book illustration for toddlers, gentle watercolor and colored-pencil texture, rounded chubby shapes, thin warm-brown outlines, warm pastel colors, soft daylight, cozy and calm, high detail, clean edges.
+```
 
 **Total: 2 sheets + 13 poses + 6 backgrounds + 2 props = 23 images.**
