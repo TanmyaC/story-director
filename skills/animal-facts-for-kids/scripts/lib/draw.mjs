@@ -244,7 +244,7 @@ export function label(ctx, text, x, y, size, u, color = '#4BA3E3') {
 // Read-along caption: current sentence, current word highlighted.
 export function caption(ctx, words, t) {
   if (!words.length) return;
-  ctx.save(); ctx.font = '800 34px Nunito'; ctx.textBaseline = 'middle';
+  ctx.save(); ctx.font = '800 30px Nunito'; ctx.textBaseline = 'middle';
   const space = ctx.measureText(' ').width;
   const widths = words.map(w => ctx.measureText(w.word).width);
   const total = widths.reduce((a, b) => a + b, 0) + space * (words.length - 1);
@@ -255,13 +255,13 @@ export function caption(ctx, words, t) {
     if (lw + widths[i] > maxW && lines[lines.length - 1].length) { lines.push([]); lw = 0; }
     lines[lines.length - 1].push(i); lw += widths[i] + space;
   });
-  const lineH = 46, boxH = lines.length * lineH + 22;
+  const lineH = 40, boxH = lines.length * lineH + 18;
   const boxW = Math.min(maxW, total) + 60;
-  const by = 690 - boxH;
+  const by = 700 - boxH;
   rrect(ctx, W / 2 - boxW / 2, by, boxW, boxH, 24); ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
   lines.forEach((idxs, li) => {
     const lwid = idxs.reduce((a, i) => a + widths[i], 0) + space * (idxs.length - 1);
-    let x = W / 2 - lwid / 2; const y = by + 11 + lineH * (li + 0.5);
+    let x = W / 2 - lwid / 2; const y = by + 9 + lineH * (li + 0.5);
     for (const i of idxs) {
       const w = words[i], active = t >= w.start && t < w.start + w.dur + 0.08;
       ctx.fillStyle = active ? '#FF6F1F' : t >= w.start ? '#3B2F2A' : '#8C7F78';

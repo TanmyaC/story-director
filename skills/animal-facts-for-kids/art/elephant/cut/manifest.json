@@ -1,0 +1,64 @@
+{
+  "aligned": {
+    "owl-blink": 17.2,
+    "owl-talk": 17.32,
+    "elephant-blink": 9.45
+  },
+  "poses": {
+    "elephant-blink": {
+      "w": 343,
+      "h": 388
+    },
+    "elephant-calf": {
+      "w": 315,
+      "h": 331
+    },
+    "elephant-ears": {
+      "w": 398,
+      "h": 389
+    },
+    "elephant-eat": {
+      "w": 360,
+      "h": 398
+    },
+    "elephant-spray": {
+      "w": 365,
+      "h": 422
+    },
+    "elephant-stand": {
+      "w": 343,
+      "h": 388
+    },
+    "elephant-stomp": {
+      "w": 367,
+      "h": 385
+    },
+    "elephant-trunk-up": {
+      "w": 360,
+      "h": 390
+    },
+    "owl-blink": {
+      "w": 395,
+      "h": 532
+    },
+    "owl-front": {
+      "w": 395,
+      "h": 532
+    },
+    "owl-listen": {
+      "w": 433,
+      "h": 557
+    },
+    "owl-talk": {
+      "w": 395,
+      "h": 532
+    },
+    "owl-wave": {
+      "w": 344,
+      "h": 390
+    }
+  },
+  "feet": [
+    0.466
+  ]
+}

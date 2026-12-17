@@ -28,12 +28,21 @@ Never change the look, host, structure or pacing per episode; only the animal an
 7. **Before publishing:** replace the placeholder animal call with a real CC0 recording
    (`animal.soundFile`), mark the upload **Made for Kids**, and paste `out/<id>/description.txt` (it includes the music credit).
 
-## New animals
+## Art (storybook style)
 
-Each animal needs a draw function in `scripts/lib/draw.mjs` (see `drawElephant`) with the same
-rounded, thick-outline, flat-colour style, plus poses for its fact scenes (e.g. `trunkUp`, `earFlap`).
-Add its scenes to `SCENES` in `scripts/render-episode.mjs` and its camera to `CAM`.
-Keep Ollie (the host), the background, caption and fonts unchanged.
+Art is made by the user in an image app from `art/<animal>/PROMPTS.md`, using the approved
+character sheets as references. Layout per animal:
+
+- `art/<animal>/poses/*.png`: one character per image on white (owl-front/blink/talk/wave/listen, <animal>-stand/blink/... poses)
+- `art/<animal>/backgrounds/bg-*.png`: wide 16:9 paintings, no characters
+- optional `art/<animal>/cut-props/prop-*.png`: transparent props (car, food)
+
+Run `python3 -I scripts/prep-art.py art/<animal>` to make clean cutouts in `art/<animal>/cut/`.
+It removes the white background and stray slivers, and lines up blink/talk images with their base pose
+so only the eyes or beak change. Check that nothing touches the image edges before accepting a pose.
+
+For a new animal, copy the elephant scenes in `scripts/render-storybook.mjs` and map its poses
+to the fact scenes. Keep Ollie, captions, fonts and pacing unchanged.
 
 ## Hindi
 
@@ -44,13 +53,14 @@ Publish Hindi on its own channel.
 
 ## Commands
 
-Run from this folder, once: `npm install` and `pip install edge-tts`.
+Run from this folder, once: `npm install` and `pip install edge-tts numpy scipy pillow`.
+(`scripts/render-episode.mjs` is the older code-drawn version, kept for reference.)
 
 ```
-node scripts/render-episode.mjs episodes/elephant.json --stills          # one PNG per scene (fast check)
-node scripts/render-episode.mjs episodes/elephant.json --seconds 30      # first 30 s with voice
-node scripts/render-episode.mjs episodes/elephant.json                   # full 1080p episode
-node scripts/render-episode.mjs episodes/elephant.json --preview-silent  # no voice (offline)
+node scripts/render-storybook.mjs episodes/elephant.json --stills        # one PNG per scene (fast check)
+node scripts/render-storybook.mjs episodes/elephant.json --seconds 30    # first 30 s with voice
+node scripts/render-storybook.mjs episodes/elephant.json                 # full 1080p episode
+node scripts/render-storybook.mjs episodes/elephant.json --preview-silent # no voice (offline)
 ```
 
 Output lands in `out/<id>/`: `<id>.mp4`, `<id>.vtt` (upload as captions), `description.txt`.
