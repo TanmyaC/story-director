@@ -26,7 +26,8 @@ Never change the look, host, structure or pacing per episode; only the animal an
 5. **Get the user's approval** of the script before rendering the full episode.
 6. **Render**, check the stills, then the video (see below).
 7. **Before publishing:** replace the placeholder animal call with a real recording that allows commercial use
-   (save it in `assets/sounds/`, set `animal.soundFile`; it is trimmed and levelled automatically), mark the upload **Made for Kids**, and paste `out/<id>/description.txt` (it includes the music credit).
+   (save it in `assets/sounds/`, set `animal.soundFile`; it is trimmed and levelled automatically), mark the upload **Made for Kids**, and paste `out/<id>/description.txt` (it includes the music credits).
+   The song scene gets its own tune from `songMusic` (the main music dips out while it plays).
 
 ## Art (storybook style)
 
@@ -41,6 +42,10 @@ Run `python3 -I scripts/prep-art.py art/<animal>` to make clean cutouts in `art/
 Then run `python3 -I scripts/rig-wings.py art/<animal>` (needs `pip install opencv-python-headless`) so Ollie can flap his
 wings: it splits owl-front into body + two wings. He then sways them idly, gestures while he talks, flaps fast at the start
 of excited lines ("...!") and dances to the beat in the song. Without these files he is drawn as one still picture.
+Run `python3 -I scripts/rig-ears.py art/<animal>` to split the ears off the `elephant-ears` pose so they flap
+(gently all the time, big flaps after "flap"), and `python3 -I scripts/free-butterflies.py art/<animal>` to lift
+painted butterflies out of a background (sky painted back in `backgrounds-hd/<bg>-clean.jpg`) so they flutter around.
+Both scripts hold their outlines/positions at the top: adjust them when the art changes.
 If backgrounds are smaller than 1920 px wide, run `models/chatterbox-venv/bin/python -I scripts/upscale-backgrounds.py art/<animal>`
 (Real-ESRGAN, about 2 minutes per image; weights in `models/upscale/RealESRGAN_x4plus.pth` from the Real-ESRGAN GitHub releases).
 It removes the white background and stray slivers, and lines up blink/talk images with their base pose
@@ -53,10 +58,12 @@ to the fact scenes. Keep Ollie, captions, fonts and pacing unchanged.
 
 Ollie's narration uses **Chatterbox** (free, open source, MIT), copying the reference voice in
 `assets/voices/ollie-reference.mp3` so every episode sounds like the same host. Each line's emotion
-comes from its mood: set `"mood"` on a segment (`excited`, `happy`, `curious`, `whisper`, `calm`, `sing`),
+comes from its mood: set `"mood"` on a segment (`excited`, `happy`, `curious`, `whisper`, `calm`, `sing`,
+`playful` = soft and smiley, used for "stomp... stomp" so it never sounds bossy),
 or leave it out and it is picked automatically (`!` excited, `?` curious, facts calm, song lines sing).
 Lines are cached in `out/<id>/tts/`; change a line's text or mood and only that line is remade.
-If one take sounds odd, add `"mood"` or reword it slightly and re-render.
+If one take sounds odd, add `"mood"` or reword it slightly and re-render. Avoid one-word lines ("One."):
+the voice mumbles them; say "One leg!" instead.
 
 One-time install (about 2 GB, kept out of git under `models/`):
 
@@ -83,6 +90,7 @@ Run from this folder, once: `npm install` and `pip install edge-tts numpy scipy 
 
 ```
 node scripts/render-storybook.mjs episodes/elephant.json --stills        # one PNG per scene (fast check)
+node scripts/render-storybook.mjs episodes/elephant.json --at 61.5,120  # PNGs at exact times (out/<id>/stills-at/)
 node scripts/render-storybook.mjs episodes/elephant.json --seconds 30    # first 30 s with voice
 node scripts/render-storybook.mjs episodes/elephant.json                 # full 1080p episode
 node scripts/render-storybook.mjs episodes/elephant.json --preview-silent # no voice (offline)

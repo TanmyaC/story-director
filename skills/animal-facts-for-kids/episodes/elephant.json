@@ -190,40 +190,45 @@
     },
     {
       "scene": "legs",
-      "say": "One.",
-      "pause": 0.7,
-      "count": 1
+      "say": "One leg!",
+      "pause": 0.9,
+      "count": 1,
+      "mood": "happy"
     },
     {
       "scene": "legs",
-      "say": "Two.",
-      "pause": 0.7,
-      "count": 2
+      "say": "Two legs!",
+      "pause": 0.9,
+      "count": 2,
+      "mood": "happy"
     },
     {
       "scene": "legs",
-      "say": "Three.",
-      "pause": 0.7,
-      "count": 3
+      "say": "Three legs!",
+      "pause": 0.9,
+      "count": 3,
+      "mood": "happy"
     },
     {
       "scene": "legs",
-      "say": "Four!",
-      "pause": 0.7,
-      "count": 4
+      "say": "Four legs!",
+      "pause": 0.9,
+      "count": 4,
+      "mood": "happy"
     },
     {
       "scene": "legs",
-      "say": "An elephant has four legs. Stomp, stomp, stomp!",
+      "say": "An elephant has four legs. Stomp... stomp... stomp!",
       "pause": 1.0,
-      "count": 4
+      "count": 4,
+      "mood": "playful"
     },
     {
       "scene": "legs",
-      "say": "Can you stomp like an elephant? Stomp, stomp, stomp!",
+      "say": "Can you stomp like an elephant? Stomp... stomp... stomp!",
       "pause": 2.0,
       "count": 4,
-      "mood": "excited"
+      "mood": "playful"
     },
     {
       "scene": "eat",
@@ -309,36 +314,6 @@
       "recap": 4
     },
     {
-      "scene": "song",
-      "say": "Let's sing it one more time! Sing with me!",
-      "pause": 0.5,
-      "mood": "excited"
-    },
-    {
-      "scene": "song",
-      "say": "Big, big elephant, stomp, stomp, stomp!",
-      "pause": 0.4,
-      "line": 1
-    },
-    {
-      "scene": "song",
-      "say": "Long, long trunk, splash, splash, splash!",
-      "pause": 0.4,
-      "line": 2
-    },
-    {
-      "scene": "song",
-      "say": "Big, floppy ears, flap, flap, flap!",
-      "pause": 0.4,
-      "line": 3
-    },
-    {
-      "scene": "song",
-      "say": "Big, big elephant, stomp, stomp, stomp!",
-      "pause": 1.0,
-      "line": 4
-    },
-    {
       "scene": "outro",
       "say": "Thank you for learning with me! Next time, we will meet an animal that goes roar!",
       "pause": 0.6
@@ -359,5 +334,10 @@
     "file": "bgm-carefree.mp3",
     "volume": 0.1,
     "credit": "\"Carefree\" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0"
+  },
+  "songMusic": {
+    "file": "bgm-fluffing-a-duck.mp3",
+    "volume": 0.16,
+    "credit": "\"Fluffing a Duck\" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0"
   }
 }

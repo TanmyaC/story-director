@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Storybook renderer: hand-made art (cutouts from prep-art.py + painted backgrounds),
 // animated with pose swaps, blinks, beak-sync, breathing, hops, camera drift and dissolves.
-//   node scripts/render-storybook.mjs episodes/elephant.json [--seconds N] [--720p] [--stills] [--preview-silent]
+//   node scripts/render-storybook.mjs episodes/elephant.json [--seconds N] [--720p] [--stills] [--at t1,t2] [--preview-silent]
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
@@ -20,7 +20,7 @@ const args = process.argv.slice(2);
 const flag = n => args.includes(n);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const epPath = args.find(a => a.endsWith('.json'));
-if (!epPath) { console.error('Usage: render-storybook.mjs <episode.json> [--seconds N] [--720p] [--stills] [--preview-silent]'); process.exit(1); }
+if (!epPath) { console.error('Usage: render-storybook.mjs <episode.json> [--seconds N] [--720p] [--stills] [--at t1,t2] [--preview-silent]'); process.exit(1); }
 const ep = JSON.parse(fs.readFileSync(epPath, 'utf8'));
 const artDir = path.join(SKILL, ep.art || `art/${ep.id}`);
 const outDir = path.join(SKILL, 'out', ep.id);
@@ -44,8 +44,13 @@ async function loadArt() {
   for (const f of fs.readdirSync(path.join(artDir, 'backgrounds'))) {
     if (!f.endsWith('.png')) continue;
     const hd = path.join(artDir, 'backgrounds-hd', f.replace(/\.png$/, '.jpg'));
-    IMG[f.slice(0, -4)] = await loadImage(fs.existsSync(hd) ? hd : path.join(artDir, 'backgrounds', f));
+    const clean = hd.replace(/\.jpg$/, '-clean.jpg'); // butterflies lifted out by free-butterflies.py
+    IMG[f.slice(0, -4)] = await loadImage(fs.existsSync(clean) ? clean : fs.existsSync(hd) ? hd : path.join(artDir, 'backgrounds', f));
   }
+  const bf = path.join(artDir, 'cut-props', 'butterflies.json');
+  if (fs.existsSync(bf)) BUTTERFLIES = JSON.parse(fs.readFileSync(bf, 'utf8'));
+  const ears = path.join(artDir, 'cut', 'elephant-ears-rig.json');
+  if (fs.existsSync(ears)) EAR_RIG = JSON.parse(fs.readFileSync(ears, 'utf8'));
   const props = path.join(artDir, 'cut-props');
   if (fs.existsSync(props)) for (const f of fs.readdirSync(props)) if (f.endsWith('.png')) IMG[f.slice(0, -4)] = await loadImage(path.join(props, f));
   // Dark silhouette for the mystery scene.
@@ -55,6 +60,7 @@ async function loadArt() {
   const rig = path.join(artDir, 'cut', 'owl-rig.json');
   if (fs.existsSync(rig) && IMG['owl-wing-left']) OWL_RIG = JSON.parse(fs.readFileSync(rig, 'utf8'));
 }
+let BUTTERFLIES = {}, EAR_RIG = null;
 let OWL_RIG = null; // wing pivots from scripts/rig-wings.py; null = owl drawn as one picture
 
 // ---------- Timing helpers ----------
@@ -70,6 +76,14 @@ function wordAt(t) {
 }
 // Beak open on a syllable rhythm while a word is being spoken.
 const beakOpen = t => { const w = wordAt(t); return !!w && ((t - w.start) % 0.2) < 0.12; };
+// Seconds since the narrator last said "stomp" (or -1): the elephant stomps on each one.
+let STOMPS = null;
+function sinceStomp(t, win = 0.45) {
+  STOMPS ??= timeline.segs.flatMap(s => (s.words || []).filter(w => /stomp/i.test(w.word)).map(w => w.start));
+  let best = -1;
+  for (const st of STOMPS) if (t >= st - 0.05 && t - st < win) best = t - st;
+  return best;
+}
 // Natural blinks: ~every 3-5 s, 0.14 s long, offset per character.
 const blinking = (t, seed) => { const p = 3.2 + (seed % 3) * 0.7; return ((t + seed * 1.37) % p) < 0.14; };
 
@@ -140,6 +154,26 @@ function owl(ctx, t, x, y, h, { pose = 'owl-front', hop = 0, alpha = 1, wing = w
   if (OWL_RIG && pose === 'owl-front') return owlRigged(ctx, t, p, x, y, h, { lift: Math.max(0, hop), alpha, wing });
   return character(ctx, t, { pose: p, x, y, h, seed: 1, hop, alpha });
 }
+// Elephant-ears pose with ears that flap: each ear stretches out from where it meets the head
+// (scripts/rig-ears.py). `spread` 1 = as drawn, 1.25 = ears wide open.
+function earsPose(ctx, t, { x, y, h, spread = 1, hop = 0, alpha = 1 }) {
+  if (!EAR_RIG) return character(ctx, t, { pose: 'elephant-ears', x, y, h, seed: 2, hop, alpha, sx: spread * 0.25 + 0.75 });
+  const base = IMG['elephant-ears'], k = h / base.height, w = base.width * k, lift = Math.max(0, hop);
+  shadow(ctx, x, y, w, lift);
+  const breathe = Math.sin(t * 2 * Math.PI / 2.8 + 2) * 0.012;
+  ctx.save(); ctx.globalAlpha *= alpha;
+  ctx.translate(x, y - lift); ctx.scale(1 - breathe * 0.5, 1 + breathe); ctx.translate(-w / 2, -h);
+  ctx.drawImage(base, 0, 0, w, h);
+  for (const side of ['Left', 'Right']) {
+    const [hx, hy] = EAR_RIG[`hinge${side}`];
+    ctx.save(); ctx.translate(hx * w, hy * h); ctx.scale(spread, 1 + (spread - 1) * 0.12); ctx.translate(-hx * w, -hy * h);
+    ctx.drawImage(IMG[`elephant-ear-${side.toLowerCase()}`], 0, 0, w, h); ctx.restore();
+  }
+  ctx.drawImage(IMG['elephant-ears-front'], 0, 0, w, h);
+  ctx.restore();
+  return { x, y, w, h };
+}
+const flapSpread = (t, rate = 1.6, amp = 0.22) => 1 + amp * Math.abs(Math.sin(t * Math.PI * rate));
 // Pose sequence with soft crossfades: keys = [[time, pose], ...] (absolute times).
 function posed(ctx, t, keys, opts, fade = 0.22) {
   let i = 0; while (i + 1 < keys.length && t >= keys[i + 1][0]) i++;
@@ -159,6 +193,20 @@ function background(ctx, name, t, lt, cam) {
   const z = 1 + (cam.z - 1) * 0.55; ctx.scale(z, z);
   ctx.translate(-(cam.x - W / 2) * 0.45 - Math.sin(lt * 0.15) * 8, -(cam.y - H / 2) * 0.45);
   ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  // Butterflies lifted out of the painting flutter around where they were painted.
+  const list = BUTTERFLIES[name] || [];
+  const flock = list.length ? [...list, { ...list[0], x: 0.56, y: 0.42, extra: true }] : [];
+  flock.forEach((b, i) => {
+    const bimg = IMG[b.name]; if (!bimg) return;
+    const ph = i * 2.1;
+    const bx = -w / 2 + (b.x + 0.06 * Math.sin(t * 0.45 + ph) + 0.025 * Math.sin(t * 1.3 + ph)) * w;
+    const by = -h / 2 + (b.y + 0.035 * Math.sin(t * 0.8 + ph * 1.7) + 0.008 * Math.sin(t * 7 + ph)) * h;
+    const bw = b.w * w * (b.extra ? 0.8 : 1), bh = bw * bimg.height / bimg.width;
+    const dir = Math.cos(t * 0.45 + ph) >= 0 ? 1 : -1; // face the way it is drifting
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(0.15 * Math.sin(t * 1.1 + ph));
+    ctx.scale(dir * (0.3 + 0.7 * Math.abs(Math.cos(t * 9 + ph))), 1);
+    ctx.drawImage(bimg, -bw / 2, -bh / 2, bw, bh); ctx.restore();
+  });
   ctx.restore();
 }
 function sparkles(ctx, x, y, t, n = 8, r = 90) {
@@ -219,7 +267,7 @@ const SCENES = {
       posed(ctx, t, [[0, 'elephant-stand']], { x: 560, y: 590, h: 440, seed: 2 });
       // Size comparison: the car prop if supplied, else little Ollie.
       const k = outBack(clamp((lt - 2) / 0.6));
-      if (IMG['prop-car']) character(ctx, t, { pose: 'prop-car', x: 1010, y: 590, h: 120 * k, seed: 5 });
+      if (IMG['prop-car']) character(ctx, t, { pose: 'prop-car', x: 1050, y: 592, h: 175 * k, seed: 5 });
       else owl(ctx, t, 1010, 590, 150 * k);
       const u = ease((lt - 0.6) / 1.4);
       ctx.strokeStyle = '#FF8A3D'; ctx.lineWidth = 7; ctx.lineCap = 'round';
@@ -244,8 +292,8 @@ const SCENES = {
     draw(ctx, t, lt, sc) {
       const flapSeg = segWhere(sc, /flap/i);
       const flapping = flapSeg && t > flapSeg.start ? 1 : 0;
-      const f = flapping ? Math.sin(t * 2 * Math.PI * 1.6) * 0.04 : 0;
-      character(ctx, t, { pose: 'elephant-ears', x: 640, y: 565, h: 400, seed: 2, sx: 1 + f, sy: 1 - f * 0.3 });
+      // Gentle ear sway all along, big happy flaps once Ollie says "flap".
+      earsPose(ctx, t, { x: 640, y: 565, h: 400, spread: flapping ? flapSpread(t) : 1 + 0.04 * Math.abs(Math.sin(t * 1.3)) });
       if (flapping) D.drawWind(ctx, 330, 240, t);
       D.label(ctx, 'ears', 1010, 150, 52, clamp((lt - 0.4) / 0.5), '#8A5CF6');
     },
@@ -264,24 +312,51 @@ const SCENES = {
   },
   legs: {
     bg: 'bg-savanna', cam: [1.0, 1.04, 640, 370],
+    // While counting, the camera moves in close on the legs so all four are easy to see.
+    camAt(t, lt, sc, cam) {
+      const first = sc.segs.find(s => s.count === 1), last = sc.segs.find(s => s.count === 4);
+      if (!first || !last) return {};
+      const inK = ease(clamp((t - first.start + 0.6) / 0.9)), outK = ease(clamp((t - last.speechEnd - 0.5) / 0.9));
+      const k = inK * (1 - outK);
+      return { z: lerp(cam.z, 1.55, k), x: lerp(cam.x, 640, k), y: lerp(cam.y, 470, k) };
+    },
     draw(ctx, t, lt, sc, seg) {
-      const last = sc.segs[sc.segs.length - 1];
-      const stomping = seg === last && t < last.speechEnd + 0.3;
-      const phase = stomping ? Math.floor((t - last.start) / 0.45) % 2 : 0;
-      const r = posed(ctx, t, [[0, 'elephant-stand'], ...(stomping ? [[t - ((t - last.start) % 0.45), phase ? 'elephant-stomp' : 'elephant-stand']] : [])], { x: 640, y: 500, h: 380, seed: 2, hop: phase ? 6 : 0 }, 0.12);
-      if (stomping) dust(ctx, 640 + 120, 500, (t - last.start) % 0.9 - 0.45);
+      const X = 640, Y = 505, HH = 420, walkEnd = 3.4;
+      // Ellie walks in from the left while Ollie asks the question.
+      const walking = lt < walkEnd, u = clamp(lt / walkEnd);
+      const x = lerp(-280, X, 1 - (1 - u) * (1 - u));
+      const step = (lt % 0.36) / 0.36, st = sinceStomp(t);
+      let pose = 'elephant-stand', hop = 0, rot = 0;
+      if (walking && u < 0.97) { pose = Math.floor(lt / 0.36) % 2 ? 'elephant-stomp' : 'elephant-stand'; hop = Math.sin(step * Math.PI) * 10; rot = Math.sin(lt * Math.PI / 0.36) * 0.02; }
+      else if (st >= 0) { pose = 'elephant-stomp'; hop = Math.sin(clamp(st / 0.3) * Math.PI) * 16; }
+      const r = character(ctx, t, { pose, blinkPose: pose === 'elephant-stand' ? 'elephant-blink' : null, x, y: Y, h: HH, seed: 2, hop, rot });
+      if (st >= 0.28) dust(ctx, x + 110, Y, st - 0.28);
+      if (walking && u < 0.97 && step < 0.25) dust(ctx, x + 40, Y, step);
+      // Counting: each leg lights up as it is counted, with a numbered bubble joined to its foot.
       const n = seg.count || 0;
-      // Feet of the side-view pose, left to right, as fractions of the sprite width.
-      const feetX = [0.25, 0.4, 0.62, 0.78].map(f => r ? r.x - r.w / 2 + f * r.w : 640);
-      for (let i = 0; i < n; i++) {
+      if (!n || pose !== 'elephant-stand') return;
+      const legs = [[0.19, 0.42, 0.30], [0.42, 0.51, 0.465], [0.50, 0.71, 0.61], [0.71, 0.79, 0.745]]; // x from, x to, foot
+      const img = IMG['elephant-stand'], w = img.width * HH / img.height, left = x - w / 2;
+      for (let i = 0; i < n && i < 4; i++) {
         const s0 = sc.segs.find(s => s.count === i + 1);
-        const k = outBack(clamp((t - s0.start) / 0.4));
-        const bx = 640 + (i - 1.5) * 125, by = 560;
-        ctx.save(); ctx.globalAlpha = clamp(k); ctx.setLineDash([6, 8]); ctx.strokeStyle = '#FF8A3D'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(feetX[i], 496); ctx.lineTo(bx, by - 34); ctx.stroke(); ctx.restore();
-        ctx.save(); ctx.translate(bx, by); ctx.scale(k, k);
-        ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fillStyle = '#FF8A3D'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
-        ctx.font = '900 44px Nunito'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#FFF'; ctx.fillText(String(i + 1), 0, 2);
+        const since = t - s0.start, current = seg === s0;
+        const k = outBack(clamp(since / 0.4));
+        const [f0, f1, ff] = legs[i];
+        if (current) {
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 + 0.2 * Math.sin(since * 9);
+          const gr = ctx.createRadialGradient(left + ff * w, Y - 4, 2, left + ff * w, Y - 4, 46);
+          gr.addColorStop(0, 'rgba(255,220,90,0.9)'); gr.addColorStop(1, 'rgba(255,220,90,0)');
+          ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(left + ff * w, Y - 4, 46, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+        const fx = left + ff * w, fy = Y - 6;
+        const bx = X + (i - 1.5) * 130, by = 590;
+        ctx.save(); ctx.globalAlpha = clamp(k); ctx.strokeStyle = '#FF8A3D'; ctx.lineWidth = current ? 6 : 4; ctx.setLineDash(current ? [] : [6, 8]);
+        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(bx, by - 36); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = '#FF8A3D'; ctx.beginPath(); ctx.arc(fx, fy, current ? 7 : 5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        const pulse = current ? 1 + 0.08 * Math.sin(since * 9) : 1;
+        ctx.save(); ctx.translate(bx, by); ctx.scale(k * pulse, k * pulse);
+        ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2); ctx.fillStyle = current ? '#FF6B1A' : '#FF8A3D'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+        ctx.font = '900 46px Nunito'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#FFF'; ctx.fillText(String(i + 1), 0, 2);
         ctx.restore();
       }
     },
@@ -291,7 +366,7 @@ const SCENES = {
     draw(ctx, t, lt) {
       const munch = Math.max(0, Math.sin(t * 2 * Math.PI * 1.4)) * 0.025;
       character(ctx, t, { pose: 'elephant-eat', x: 500, y: 570, h: 400, seed: 2, sy: 1 - munch, sx: 1 + munch * 0.5 });
-      if (IMG['prop-food']) character(ctx, t, { pose: 'prop-food', x: 760, y: 572, h: 120 * outBack(clamp((lt - 1.5) / 0.6)), seed: 6 });
+      if (IMG['prop-food']) character(ctx, t, { pose: 'prop-food', x: 800, y: 575, h: 185 * outBack(clamp((lt - 1.5) / 0.6)), seed: 6 });
       D.label(ctx, 'yum!', 640, 90, 56, clamp((lt - 0.4) / 0.5), '#58B947');
     },
   },
@@ -314,8 +389,14 @@ const SCENES = {
     draw(ctx, t, lt, sc, seg) {
       const line = seg.line || 0;
       const beat = Math.abs(Math.sin((t - sc.start) * Math.PI * 1.8));
-      const pose = line === 2 ? 'elephant-spray' : line === 3 ? 'elephant-ears' : line ? (Math.floor((t - seg.start) / 0.42) % 2 ? 'elephant-stomp' : 'elephant-stand') : 'elephant-trunk-up';
-      const r = character(ctx, t, { pose, x: 660, y: 585, h: 380, seed: 2, hop: line ? beat * 22 : 0, rot: line ? Math.sin(t * 3.6) * 0.03 : 0, sx: line === 3 ? 1 + Math.sin(t * 10) * 0.035 : 1 });
+      // Ellie stomps on every "stomp", sprays on the trunk line and flaps her ears on the ears line.
+      const st = sinceStomp(t);
+      const pose = line === 2 ? 'elephant-spray' : line === 3 ? 'elephant-ears' : line ? (st >= 0 ? 'elephant-stomp' : 'elephant-stand') : 'elephant-trunk-up';
+      const hop = line === 3 ? beat * 14 : st >= 0 ? Math.sin(clamp(st / 0.3) * Math.PI) * 22 : line ? beat * 10 : 0;
+      const r = line === 3
+        ? earsPose(ctx, t, { x: 660, y: 585, h: 380, spread: flapSpread(t, 2.4, 0.25), hop })
+        : character(ctx, t, { pose, x: 660, y: 585, h: 380, seed: 2, hop, rot: line ? Math.sin(t * 3.6) * 0.03 : 0 });
+      if (st >= 0.28 && line) dust(ctx, 760, 585, st - 0.28);
       if (line === 2 && r) D.drawDrops(ctx, r.x + r.w * 0.36, r.y - r.h * 0.92, t, 1.2);
       const cols = ['#FF8A3D', '#4BA3E3', '#58B947', '#E85D9E'];
       for (let i = 0; i < 6; i++) { const u = (lt * 0.3 + i / 6) % 1; ctx.save(); ctx.globalAlpha = 1 - u; D.drawNote(ctx, 200 + i * 170, 320 - u * 200 + Math.sin(u * 8) * 10, 1, cols[i % 4]); ctx.restore(); }
@@ -357,6 +438,7 @@ function drawScene(ctx, i, t) {
   const sc = timeline.scenes[i], S = SCENES[sc.scene] || SCENES.intro, lt = t - sc.start, seg = segAt(sc, t);
   const len = Math.max(1, sc.end - sc.start), u = ease(clamp(lt / len));
   const [z0, z1, cx, cy] = S.cam, cam = { z: lerp(z0, z1, u), x: cx, y: cy };
+  if (S.camAt) Object.assign(cam, S.camAt(t, lt, sc, cam)); // scenes can steer the camera
   background(ctx, S.bg, t, lt, cam);
   ctx.save();
   ctx.translate(W / 2, H / 2); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
@@ -387,6 +469,11 @@ async function main() {
   ctx.imageSmoothingQuality = 'high'; layerCtx.imageSmoothingQuality = 'high';
   const render = t => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, width, height); ctx.scale(scale, scale); drawFrame(ctx, t, scale); };
 
+  if (opt('--at')) { // stills at chosen times, e.g. --at 61.5,63
+    const dir = path.join(outDir, 'stills-at'); fs.mkdirSync(dir, { recursive: true });
+    for (const v of opt('--at').split(',')) { render(Number(v)); fs.writeFileSync(path.join(dir, `at-${v}.png`), canvas.toBuffer('image/png')); }
+    console.log(`Stills: ${dir}`); return;
+  }
   if (flag('--stills')) {
     const dir = path.join(outDir, 'stills-storybook'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     timeline.scenes.forEach((sc, k) => {
@@ -418,7 +505,7 @@ async function main() {
   const stamp = s => new Date(s * 1000).toISOString().slice(11, 23);
   timeline.segs.filter(s => s.say && s.start < duration).forEach(s => vtt.push(`${stamp(s.start)} --> ${stamp(Math.min(s.speechEnd + 0.3, duration))}`, s.say, ''));
   fs.writeFileSync(path.join(outDir, `${ep.id}.vtt`), vtt.join('\n'));
-  fs.writeFileSync(path.join(outDir, 'description.txt'), [ep.title, '', ...(ep.recap_items || []).map(r => `• ${r}`), '', 'Music: ' + (ep.music?.credit || 'none'), ...(ep.animal.soundCredit ? ['Sound: ' + ep.animal.soundCredit] : []), ''].join('\n'));
+  fs.writeFileSync(path.join(outDir, 'description.txt'), [ep.title, '', ...(ep.recap_items || []).map(r => `• ${r}`), '', 'Music: ' + (ep.music?.credit || 'none'), ...(ep.songMusic?.credit ? ['Song music: ' + ep.songMusic.credit] : []), ...(ep.animal.soundCredit ? ['Sound: ' + ep.animal.soundCredit] : []), ''].join('\n'));
   console.log(`Done: ${final} (${duration.toFixed(1)}s)`);
 }
 main().catch(e => { console.error(e.stack || e.message); process.exit(1); });

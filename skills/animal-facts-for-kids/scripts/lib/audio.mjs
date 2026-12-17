@@ -88,6 +88,7 @@ const MOODS = {
   whisper: { exaggeration: 0.35, cfg: 0.5 },
   calm: { exaggeration: 0.5, cfg: 0.5 },
   sing: { exaggeration: 0.9, cfg: 0.3 },
+  playful: { exaggeration: 0.5, cfg: 0.5 }, // soft and smiley, for "stomp, stomp" style lines
 };
 const FACT_SCENES = new Set(['big', 'trunk', 'ears', 'skin', 'legs', 'eat', 'baby', 'recap']);
 export function moodFor(s) {
@@ -246,9 +247,23 @@ export function mixSoundtrack({ ep, timeline, outDir, skillRoot, audioLib, targe
     inputs.push('-stream_loop', '-1', '-i', musicFile);
     const vol = ep.music.volume ?? 0.1;
     const fadeOut = Math.max(0, timeline.duration - 2.5);
-    filters.push(`[${idx}:a]aresample=44100,aformat=channel_layouts=stereo,volume=${vol},atrim=0:${timeline.duration},afade=t=in:d=1.5,afade=t=out:st=${fadeOut}:d=2.5[music]`);
+    // The song gets its own tune: the main music dips out while it plays.
+    const song = timeline.scenes.find(sc => sc.scene === 'song');
+    const songFile = ep.songMusic?.file ? path.join(audioLib, 'music', ep.songMusic.file) : null;
+    const songOn = song && songFile && fs.existsSync(songFile);
+    const a = songOn ? song.start - 0.4 : 0, b = songOn ? song.end : 0;
+    const dip = songOn ? `,volume='1-0.95*clip((t-${a.toFixed(2)})/1.2,0,1)*clip((${b.toFixed(2)}-t)/1.2,0,1)':eval=frame` : '';
+    filters.push(`[${idx}:a]aresample=44100,aformat=channel_layouts=stereo,volume=${vol}${dip},atrim=0:${timeline.duration},afade=t=in:d=1.5,afade=t=out:st=${fadeOut}:d=2.5[music]`);
     // Duck the music under the narration so every word is clear.
-    filters.push(`[voice]asplit=2[v1][v2]`, `[music][v2]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[ducked]`, `[v1][ducked]amix=inputs=2:normalize=0[mix]`);
+    if (songOn) {
+      const sidx = count++, len = b - a, ms = Math.round(a * 1000);
+      inputs.push('-stream_loop', '-1', '-i', songFile);
+      filters.push(`[${sidx}:a]aresample=44100,aformat=channel_layouts=stereo,volume=${ep.songMusic.volume ?? 0.16},atrim=0:${len.toFixed(2)},afade=t=in:d=1,afade=t=out:st=${(len - 1.5).toFixed(2)}:d=1.5,adelay=${ms}|${ms},apad=whole_dur=${timeline.duration}[songm]`);
+      filters.push(`[voice]asplit=3[v1][v2][v3]`, `[music][v2]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[ducked]`,
+        `[songm][v3]sidechaincompress=threshold=0.05:ratio=2.5:attack=20:release=300[songd]`, `[v1][ducked][songd]amix=inputs=3:normalize=0[mix]`);
+    } else {
+      filters.push(`[voice]asplit=2[v1][v2]`, `[music][v2]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[ducked]`, `[v1][ducked]amix=inputs=2:normalize=0[mix]`);
+    }
     finalLabel = '[mix]';
   }
   filters.push(`${finalLabel}atrim=0:${timeline.duration},alimiter=limit=0.9,loudnorm=I=-16:TP=-1.5:LRA=11[out]`);
