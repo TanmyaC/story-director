@@ -6,10 +6,14 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 const PY_TTS = `
-import asyncio, json, sys, edge_tts
+import asyncio, json, os, sys, edge_tts, edge_tts.network
 text, voice, rate, out_mp3, out_json = sys.argv[1:6]
+# Behind a corporate/cloud HTTPS proxy: route through it and trust its CA.
+proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy") or None
+if os.environ.get("SSL_CERT_FILE"):
+    edge_tts.network.SSL_CTX.load_verify_locations(os.environ["SSL_CERT_FILE"])
 async def main():
-    comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+    comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary", proxy=proxy)
     words = []
     with open(out_mp3, "wb") as f:
         async for chunk in comm.stream():
