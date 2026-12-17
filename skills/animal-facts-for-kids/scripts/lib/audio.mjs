@@ -89,7 +89,7 @@ const MOODS = {
   calm: { exaggeration: 0.5, cfg: 0.5 },
   sing: { exaggeration: 0.9, cfg: 0.3 },
 };
-const FACT_SCENES = new Set(['big', 'trunk', 'ears', 'legs', 'eat', 'baby', 'recap']);
+const FACT_SCENES = new Set(['big', 'trunk', 'ears', 'skin', 'legs', 'eat', 'baby', 'recap']);
 export function moodFor(s) {
   if (s.mood) return s.mood;
   const text = s.say.trim();
@@ -120,10 +120,18 @@ function chatterboxAll(ep, skillRoot, cacheDir) {
       stdio: ['ignore', 'inherit', 'inherit'], env: { ...process.env, HF_HOME: path.join(skillRoot, 'models', 'hf'), HF_HUB_DISABLE_XET: '1' },
     });
   }
+  // Slow the delivery for toddlers without changing pitch or expression (tempo < 1 = slower).
+  const tempo = ep.tts.tempo ?? 1;
   const out = new Map();
   for (const [s, r] of results) {
     const info = JSON.parse(fs.readFileSync(r.json, 'utf8'));
-    out.set(s, { file: r.wav, words: info.words, duration: info.duration });
+    let file = r.wav;
+    if (tempo !== 1) {
+      file = r.wav.replace(/\.wav$/, `-tempo${tempo}.wav`);
+      if (!fs.existsSync(file)) execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', r.wav, '-af', `rubberband=tempo=${tempo}:pitchq=quality:formant=preserved`, file]);
+    }
+    const k = 1 / tempo;
+    out.set(s, { file, words: info.words.map(w => ({ ...w, start: w.start * k, dur: w.dur * k })), duration: info.duration * k });
   }
   return out;
 }

@@ -6,7 +6,8 @@
   "rate": "-12%",
   "tts": {
     "engine": "chatterbox",
-    "reference": "assets/voices/ollie-reference.mp3"
+    "reference": "assets/voices/ollie-reference.mp3",
+    "tempo": 0.85
   },
   "animal": {
     "kind": "elephant",
@@ -41,6 +42,10 @@
     {
       "claim": "A baby elephant is called a calf and lives in a family herd that cares for it.",
       "source": "WWF; San Diego Zoo Wildlife Alliance"
+    },
+    {
+      "claim": "Elephants have thick, wrinkly skin and splash water, mud and dust on it to keep cool and protect it from the sun.",
+      "source": "San Diego Zoo Wildlife Alliance: elephant fact sheet; WWF elephant page"
     }
   ],
   "segments": [
@@ -66,6 +71,16 @@
     },
     {
       "scene": "mystery",
+      "say": "Listen again!",
+      "pause": 0.3
+    },
+    {
+      "scene": "mystery",
+      "sound": "animal",
+      "dur": 2.4
+    },
+    {
+      "scene": "mystery",
       "say": "Who makes that big, loud sound? Hmm. Let's find out!",
       "pause": 0.6
     },
@@ -78,7 +93,7 @@
     {
       "scene": "reveal",
       "say": "Can you say elephant?",
-      "pause": 2.2,
+      "pause": 3.0,
       "big": "ELEPHANT"
     },
     {
@@ -114,7 +129,7 @@
     {
       "scene": "trunk",
       "say": "Can you say trunk?",
-      "pause": 2.0,
+      "pause": 3.0,
       "label": "trunk"
     },
     {
@@ -138,8 +153,32 @@
     {
       "scene": "ears",
       "say": "Can you flap your arms like big elephant ears?",
-      "pause": 2.4,
+      "pause": 3.0,
       "label": "ears"
+    },
+    {
+      "scene": "skin",
+      "say": "Look at the elephant's skin. It is thick and wrinkly.",
+      "pause": 0.6,
+      "label": "wrinkly skin"
+    },
+    {
+      "scene": "skin",
+      "say": "Elephants splash water and mud on their skin. It keeps them cool in the hot sun!",
+      "pause": 0.8,
+      "label": "wrinkly skin"
+    },
+    {
+      "scene": "skin",
+      "say": "Splash, splash! Can you say splash?",
+      "pause": 3.0,
+      "label": "wrinkly skin"
+    },
+    {
+      "scene": "skin",
+      "say": "Splash! Hooray!",
+      "pause": 0.8,
+      "label": "wrinkly skin"
     },
     {
       "scene": "legs",
@@ -178,6 +217,13 @@
       "count": 4
     },
     {
+      "scene": "legs",
+      "say": "Can you stomp like an elephant? Stomp, stomp, stomp!",
+      "pause": 2.0,
+      "count": 4,
+      "mood": "excited"
+    },
+    {
       "scene": "eat",
       "say": "What do elephants eat? They eat plants!",
       "pause": 0.6,
@@ -198,7 +244,7 @@
     {
       "scene": "baby",
       "say": "Can you say calf?",
-      "pause": 2.0,
+      "pause": 3.0,
       "label": "calf"
     },
     {
@@ -259,6 +305,36 @@
       "say": "And they have four legs! What a wonderful animal!",
       "pause": 1.0,
       "recap": 4
+    },
+    {
+      "scene": "song",
+      "say": "Let's sing it one more time! Sing with me!",
+      "pause": 0.5,
+      "mood": "excited"
+    },
+    {
+      "scene": "song",
+      "say": "Big, big elephant, stomp, stomp, stomp!",
+      "pause": 0.4,
+      "line": 1
+    },
+    {
+      "scene": "song",
+      "say": "Long, long trunk, splash, splash, splash!",
+      "pause": 0.4,
+      "line": 2
+    },
+    {
+      "scene": "song",
+      "say": "Big, floppy ears, flap, flap, flap!",
+      "pause": 0.4,
+      "line": 3
+    },
+    {
+      "scene": "song",
+      "say": "Big, big elephant, stomp, stomp, stomp!",
+      "pause": 1.0,
+      "line": 4
     },
     {
       "scene": "outro",
