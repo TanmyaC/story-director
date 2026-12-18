@@ -261,35 +261,6 @@
       "label": "calf"
     },
     {
-      "scene": "song",
-      "say": "Let's sing the elephant song!",
-      "pause": 0.5
-    },
-    {
-      "scene": "song",
-      "say": "Big, big elephant, stomp, stomp, stomp!",
-      "pause": 0.4,
-      "line": 1
-    },
-    {
-      "scene": "song",
-      "say": "Long, long trunk, splash, splash, splash!",
-      "pause": 0.4,
-      "line": 2
-    },
-    {
-      "scene": "song",
-      "say": "Big, floppy ears, flap, flap, flap!",
-      "pause": 0.4,
-      "line": 3
-    },
-    {
-      "scene": "song",
-      "say": "Big, big elephant, stomp, stomp, stomp!",
-      "pause": 1.0,
-      "line": 4
-    },
-    {
       "scene": "recap",
       "say": "Today we learned. Elephants are very big.",
       "pause": 0.6,
@@ -334,10 +305,5 @@
     "file": "bgm-carefree.mp3",
     "volume": 0.1,
     "credit": "\"Carefree\" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0"
-  },
-  "songMusic": {
-    "file": "bgm-fluffing-a-duck.mp3",
-    "volume": 0.16,
-    "credit": "\"Fluffing a Duck\" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0"
   }
 }
