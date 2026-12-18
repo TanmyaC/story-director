@@ -1,0 +1,322 @@
+{
+  "id": "lion",
+  "language": "en",
+  "title": "Lion Facts for Kids | Big Roar, Fluffy Mane! | Ollie's Animal Friends",
+  "voice": "en-US-JennyNeural",
+  "rate": "-12%",
+  "tts": {
+    "engine": "chatterbox",
+    "reference": "assets/voices/ollie-reference.mp3",
+    "tempo": 0.85
+  },
+  "shared_art": "art/elephant",
+  "animal": {
+    "kind": "lion",
+    "name": "Lion",
+    "body": "#E8B45A",
+    "shade": "#C98F3A",
+    "inner": "#F6D9A8",
+    "sound": "roar",
+    "soundFile": "assets/sounds/lion-roar.mp3",
+    "soundCredit": "TODO: credit for the lion roar recording"
+  },
+  "facts_checked": [
+    {
+      "claim": "A lion's roar is very loud and can be heard far away (up to about 8 km / 5 miles).",
+      "source": "National Geographic Kids: Lion (kids.nationalgeographic.com/animals/mammals/lion)"
+    },
+    {
+      "claim": "Male lions have a mane; female lions (lionesses) do not.",
+      "source": "National Geographic Kids: Lion; PBS Nature lion fact sheet"
+    },
+    {
+      "claim": "Lions have four paws.",
+      "source": "Common knowledge"
+    },
+    {
+      "claim": "Lions live in family groups called prides.",
+      "source": "National Geographic Kids: Lion; Smithsonian National Zoo great cats"
+    },
+    {
+      "claim": "Lions rest or sleep most of the day (sources give about 16 to 21 hours).",
+      "source": "PBS Nature lion fact sheet; WeAreTeachers lion facts (several sources, figures vary; script only says \"most of the day\")"
+    },
+    {
+      "claim": "A baby lion is called a cub; cubs play together.",
+      "source": "National Geographic Kids: Lion; Smithsonian National Zoo news on lion cubs"
+    },
+    {
+      "claim": "A lion has a long tail with a tuft of dark hair at the end.",
+      "source": "National Geographic Kids: Lion; PBS Nature lion fact sheet"
+    }
+  ],
+  "recap_items": [
+    "Loud roar",
+    "Fluffy mane",
+    "Four paws",
+    "Baby cub"
+  ],
+  "music": {
+    "file": "bgm-carefree.mp3",
+    "volume": 0.1,
+    "credit": "\"Carefree\" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0"
+  },
+  "segments": [
+    {
+      "scene": "intro",
+      "say": "Hello, friends! It's me, Ollie the Owl! Hoo, hoo!",
+      "pause": 0.6,
+      "seed": 1
+    },
+    {
+      "scene": "intro",
+      "say": "Are you ready to meet a new animal friend today? Yay! Let's go!",
+      "pause": 1.0
+    },
+    {
+      "scene": "mystery",
+      "say": "Shh. Listen. What sound is that?",
+      "pause": 0.4
+    },
+    {
+      "scene": "mystery",
+      "sound": "animal",
+      "dur": 2.6
+    },
+    {
+      "scene": "mystery",
+      "say": "Listen again!",
+      "pause": 0.4
+    },
+    {
+      "scene": "mystery",
+      "sound": "animal",
+      "dur": 2.6
+    },
+    {
+      "scene": "mystery",
+      "say": "Who makes that big, loud sound? Hmm. Let's find out!",
+      "pause": 0.8
+    },
+    {
+      "scene": "reveal",
+      "say": "It's a lion!",
+      "pause": 0.8
+    },
+    {
+      "scene": "reveal",
+      "say": "Can you say lion?",
+      "pause": 3.0
+    },
+    {
+      "scene": "reveal",
+      "say": "Lion! Great job!",
+      "pause": 1.0
+    },
+    {
+      "scene": "roar",
+      "say": "Lions can roar. A lion's roar is very, very loud.",
+      "pause": 0.6,
+      "label": "ROAR!"
+    },
+    {
+      "scene": "roar",
+      "say": "You can hear it far, far away!",
+      "pause": 0.8,
+      "label": "ROAR!"
+    },
+    {
+      "scene": "roar",
+      "say": "Can you roar like a lion?",
+      "pause": 3.0,
+      "label": "ROAR!",
+      "mood": "playful"
+    },
+    {
+      "scene": "roar",
+      "say": "Wow! What a big roar! Great job!",
+      "pause": 1.0,
+      "label": "ROAR!"
+    },
+    {
+      "scene": "mane",
+      "say": "Look at the lion's big, fluffy hair. It is called a mane.",
+      "pause": 0.6,
+      "label": "mane"
+    },
+    {
+      "scene": "mane",
+      "say": "Daddy lions have a big, fluffy mane. Mommy lions do not have a mane.",
+      "pause": 0.8,
+      "label": "mane"
+    },
+    {
+      "scene": "mane",
+      "say": "Can you say mane?",
+      "pause": 3.0,
+      "label": "mane"
+    },
+    {
+      "scene": "mane",
+      "say": "Mane! Great job!",
+      "pause": 1.0,
+      "label": "mane"
+    },
+    {
+      "scene": "tail",
+      "say": "Now look at the lion's long tail. It has a fluffy tuft at the end!",
+      "pause": 0.6,
+      "label": "tail"
+    },
+    {
+      "scene": "tail",
+      "say": "The lion swishes its tail. Swish... swish... swish!",
+      "pause": 0.8,
+      "label": "tail",
+      "mood": "playful"
+    },
+    {
+      "scene": "tail",
+      "say": "Can you swish your arm like a lion's tail?",
+      "pause": 3.0,
+      "label": "tail",
+      "mood": "playful"
+    },
+    {
+      "scene": "tail",
+      "say": "Swish, swish! Great job!",
+      "pause": 1.0,
+      "label": "tail"
+    },
+    {
+      "scene": "paws",
+      "say": "How many paws does a lion have? Let's count together!",
+      "pause": 0.6,
+      "count": 0
+    },
+    {
+      "scene": "paws",
+      "say": "One paw!",
+      "pause": 0.9,
+      "count": 1,
+      "mood": "happy"
+    },
+    {
+      "scene": "paws",
+      "say": "Two paws!",
+      "pause": 0.9,
+      "count": 2,
+      "mood": "happy"
+    },
+    {
+      "scene": "paws",
+      "say": "Three paws!",
+      "pause": 0.9,
+      "count": 3,
+      "mood": "happy"
+    },
+    {
+      "scene": "paws",
+      "say": "Four paws!",
+      "pause": 0.9,
+      "count": 4,
+      "mood": "happy"
+    },
+    {
+      "scene": "paws",
+      "say": "A lion has four big, soft paws. Pat... pat... pat!",
+      "pause": 1.0,
+      "count": 4,
+      "mood": "playful"
+    },
+    {
+      "scene": "family",
+      "say": "Lions live together in a big family. A lion family is called a pride.",
+      "pause": 0.6,
+      "label": "pride"
+    },
+    {
+      "scene": "family",
+      "say": "Mommy lions, daddy lions and baby lions all live together.",
+      "pause": 1.0,
+      "label": "pride"
+    },
+    {
+      "scene": "sleep",
+      "say": "Lions love to sleep. They sleep most of the day!",
+      "pause": 0.6,
+      "label": "zzz"
+    },
+    {
+      "scene": "sleep",
+      "say": "Shh. The lion is sleeping.",
+      "pause": 1.0,
+      "label": "zzz"
+    },
+    {
+      "scene": "sleep",
+      "say": "Can you yawn like a sleepy lion?",
+      "pause": 3.0,
+      "label": "zzz",
+      "mood": "playful"
+    },
+    {
+      "scene": "sleep",
+      "say": "Good yawning!",
+      "pause": 1.0,
+      "label": "zzz"
+    },
+    {
+      "scene": "cub",
+      "say": "And look who is here! A baby lion is called a cub.",
+      "pause": 0.6,
+      "label": "cub"
+    },
+    {
+      "scene": "cub",
+      "say": "Can you say cub?",
+      "pause": 3.0,
+      "label": "cub"
+    },
+    {
+      "scene": "cub",
+      "say": "Cub! Lion cubs love to play and tumble together.",
+      "pause": 1.0,
+      "label": "cub"
+    },
+    {
+      "scene": "recap",
+      "say": "Today we learned. Lions can roar very loud.",
+      "pause": 0.6,
+      "recap": 1
+    },
+    {
+      "scene": "recap",
+      "say": "Daddy lions have a fluffy mane.",
+      "pause": 0.6,
+      "recap": 2
+    },
+    {
+      "scene": "recap",
+      "say": "Lions have four soft paws.",
+      "pause": 0.6,
+      "recap": 3
+    },
+    {
+      "scene": "recap",
+      "say": "And a baby lion is called a cub! What a wonderful animal!",
+      "pause": 1.0,
+      "recap": 4
+    },
+    {
+      "scene": "outro",
+      "say": "Thank you for learning with me! Next time, we will meet an animal with a very, very long neck!",
+      "pause": 0.6
+    },
+    {
+      "scene": "outro",
+      "say": "Who could that be? See you soon, friends! Bye, bye! Hoo, hoo!",
+      "pause": 1.5
+    }
+  ]
+}

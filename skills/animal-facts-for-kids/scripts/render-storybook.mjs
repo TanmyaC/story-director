@@ -38,27 +38,38 @@ const duration = Math.min(timeline.duration, Number(opt('--seconds', Infinity)))
 
 // ---------- Art ----------
 const IMG = {};
-async function loadArt() {
-  for (const f of fs.readdirSync(path.join(artDir, 'cut'))) if (f.endsWith('.png')) IMG[f.slice(0, -4)] = await loadImage(path.join(artDir, 'cut', f));
+// Art comes from the episode's folder; `shared_art` (e.g. "art/elephant") lends Ollie, the backgrounds
+// and the butterflies, so a new animal only needs its own character pictures.
+async function loadFolder(dir, shared) {
+  const has = d => fs.existsSync(path.join(dir, d));
+  const lend = f => !shared || /^owl-/.test(f) || /^butterfl/.test(f);
+  if (has('cut')) for (const f of fs.readdirSync(path.join(dir, 'cut'))) if (f.endsWith('.png') && lend(f)) IMG[f.slice(0, -4)] = await loadImage(path.join(dir, 'cut', f));
   // Prefer the sharpened backgrounds from upscale-backgrounds.py when present.
-  for (const f of fs.readdirSync(path.join(artDir, 'backgrounds'))) {
+  if (has('backgrounds')) for (const f of fs.readdirSync(path.join(dir, 'backgrounds'))) {
     if (!f.endsWith('.png')) continue;
-    const hd = path.join(artDir, 'backgrounds-hd', f.replace(/\.png$/, '.jpg'));
+    const hd = path.join(dir, 'backgrounds-hd', f.replace(/\.png$/, '.jpg'));
     const clean = hd.replace(/\.jpg$/, '-clean.jpg'); // butterflies lifted out by free-butterflies.py
-    IMG[f.slice(0, -4)] = await loadImage(fs.existsSync(clean) ? clean : fs.existsSync(hd) ? hd : path.join(artDir, 'backgrounds', f));
+    IMG[f.slice(0, -4)] = await loadImage(fs.existsSync(clean) ? clean : fs.existsSync(hd) ? hd : path.join(dir, 'backgrounds', f));
   }
-  const bf = path.join(artDir, 'cut-props', 'butterflies.json');
-  if (fs.existsSync(bf)) BUTTERFLIES = JSON.parse(fs.readFileSync(bf, 'utf8'));
-  const ears = path.join(artDir, 'cut', 'elephant-ears-rig.json');
-  if (fs.existsSync(ears)) EAR_RIG = JSON.parse(fs.readFileSync(ears, 'utf8'));
-  const props = path.join(artDir, 'cut-props');
-  if (fs.existsSync(props)) for (const f of fs.readdirSync(props)) if (f.endsWith('.png')) IMG[f.slice(0, -4)] = await loadImage(path.join(props, f));
-  // Dark silhouette for the mystery scene.
-  const s = IMG['elephant-stand'], c = createCanvas(s.width, s.height), x = c.getContext('2d');
-  x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#2E3A4A'; x.fillRect(0, 0, s.width, s.height);
-  IMG['elephant-silhouette'] = c;
-  const rig = path.join(artDir, 'cut', 'owl-rig.json');
-  if (fs.existsSync(rig) && IMG['owl-wing-left']) OWL_RIG = JSON.parse(fs.readFileSync(rig, 'utf8'));
+  const bf = path.join(dir, 'cut-props', 'butterflies.json');
+  if (fs.existsSync(bf)) BUTTERFLIES = { ...BUTTERFLIES, ...JSON.parse(fs.readFileSync(bf, 'utf8')) };
+  const ears = path.join(dir, 'cut', 'elephant-ears-rig.json');
+  if (!shared && fs.existsSync(ears)) EAR_RIG = JSON.parse(fs.readFileSync(ears, 'utf8'));
+  if (has('cut-props')) for (const f of fs.readdirSync(path.join(dir, 'cut-props'))) if (f.endsWith('.png') && lend(f)) IMG[f.slice(0, -4)] = await loadImage(path.join(dir, 'cut-props', f));
+  const rig = path.join(dir, 'cut', 'owl-rig.json');
+  if (fs.existsSync(rig)) OWL_RIG = JSON.parse(fs.readFileSync(rig, 'utf8'));
+}
+async function loadArt() {
+  if (ep.shared_art) await loadFolder(path.join(SKILL, ep.shared_art), true);
+  await loadFolder(artDir, false);
+  if (OWL_RIG && !IMG['owl-wing-left']) OWL_RIG = null;
+  // Dark silhouette of the animal for the mystery scene.
+  const s = IMG[`${ep.animal.kind}-stand`];
+  if (s) {
+    const c = createCanvas(s.width, s.height), x = c.getContext('2d');
+    x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#2E3A4A'; x.fillRect(0, 0, s.width, s.height);
+    IMG[`${ep.animal.kind}-silhouette`] = c;
+  }
 }
 let BUTTERFLIES = {}, EAR_RIG = null;
 let OWL_RIG = null; // wing pivots from scripts/rig-wings.py; null = owl drawn as one picture
@@ -275,7 +286,7 @@ const SCENES = {
       owl(ctx, t, 290, 595, 340, { pose: 'owl-listen' });
       const peek = ease(clamp((lt - 0.8) / 2));
       ctx.save(); ctx.globalAlpha = 0.9;
-      sprite(ctx, 'elephant-silhouette', 900 + Math.sin(t * 1.3) * 6, 610 + (1 - peek) * 120, 350, { t });
+      sprite(ctx, `${ep.animal.kind}-silhouette`, 900 + Math.sin(t * 1.3) * 6, 610 + (1 - peek) * 120, 350, { t });
       ctx.restore();
       D.drawQuestion(ctx, 900, 250, 0.75, t);
       if (seg.sound) D.drawSoundRings(ctx, 900, 400, t);
