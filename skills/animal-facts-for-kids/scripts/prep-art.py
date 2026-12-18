@@ -19,11 +19,12 @@ VARIANTS = {
     'owl-talk': ('owl-front', [(0.36, 0.30, 0.64, 0.50)]),
     'elephant-blink': ('elephant-stand', [(0.55, 0.12, 0.92, 0.48)]),
     'lion-blink': ('lion-stand', [(0.60, 0.15, 0.97, 0.52)]),
+    'giraffe-blink': ('giraffe-stand', [(0.50, 0.04, 1.0, 0.26)]),
 }
 
 
 # Poses whose small separate pieces are part of the drawing (water drops, stomp sparkle).
-KEEP_EXTRAS = {'elephant-spray', 'elephant-stomp', 'lion-roar'}
+KEEP_EXTRAS = {'elephant-spray', 'elephant-stomp', 'lion-roar', 'giraffe-drink'}
 
 
 def cutout(path):

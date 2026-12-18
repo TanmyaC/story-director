@@ -79,7 +79,8 @@
     {
       "scene": "mystery",
       "say": "Somebody very, very tall... with a very, very long neck!",
-      "pause": 1.2
+      "pause": 1.2,
+      "seed": 2
     },
     {
       "scene": "mystery",
@@ -158,7 +159,8 @@
       "scene": "tongue",
       "say": "Silly tongues! Hee, hee!",
       "pause": 0.8,
-      "label": "tongue"
+      "label": "tongue",
+      "seed": 1
     },
     {
       "scene": "spots",
@@ -176,7 +178,8 @@
       "scene": "spots",
       "say": "Can you say spots?",
       "pause": 3.0,
-      "label": "spots"
+      "label": "spots",
+      "seed": 1
     },
     {
       "scene": "spots",

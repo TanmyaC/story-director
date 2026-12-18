@@ -32,6 +32,7 @@ if (fs.existsSync(extraFonts)) for (const f of fs.readdirSync(extraFonts)) if (f
 
 const timeline = buildTimeline(ep, { outDir, allowEstimate: flag('--preview-silent'), skillRoot: SKILL });
 if (timeline.estimated) console.warn('! Voice not available: timings are estimated and the preview has no narration.');
+if (flag('--times')) { for (const s of timeline.segs) console.log(s.start.toFixed(1), s.scene, (s.say || '[sound]').slice(0, 50)); process.exit(0); }
 const fps = 30;
 const scale = flag('--720p') ? 1 : 1.5;
 const duration = Math.min(timeline.duration, Number(opt('--seconds', Infinity)));
@@ -108,7 +109,7 @@ const ANIMAL_POSES = {
     recap: ['elephant-stand', 'elephant-trunk-up', 'elephant-ears', 'elephant-stomp'] },
   lion: { stand: 'lion-stand', blink: 'lion-blink', hero: 'lion-roar', outro: 'lion-front',
     recap: ['lion-roar', 'lion-front', 'lion-walk', 'lion-cub'] },
-  giraffe: { stand: 'giraffe-stand', blink: 'giraffe-blink', hero: 'giraffe-reach', outro: 'giraffe-front',
+  giraffe: { stand: 'giraffe-stand', blink: 'giraffe-blink', hero: 'giraffe-front', outro: 'giraffe-stand',
     recap: ['giraffe-reach', 'giraffe-tongue', 'giraffe-front', 'giraffe-calf'], heroH: 470, outroH: 460, silhouetteH: 470 },
 };
 const A = ANIMAL_POSES[ep.animal.kind] || ANIMAL_POSES.elephant;
@@ -345,6 +346,23 @@ function tumble(ctx, t, name, x, y, h, angle, hop = 0) {
   ctx.save(); ctx.translate(x, y - h / 2 - hop); ctx.rotate(angle);
   sprite(ctx, name, 0, h / 2, h, { t, seed: 4 });
   ctx.restore();
+}
+// The tall acacia for the giraffe scenes, standing at the right edge (drawn mirrored so its cut-off side is off screen).
+function giraffeTree(ctx, t) {
+  const img = IMG['prop-tree']; if (!img) return;
+  const h = 700, w = img.width * h / img.height;
+  ctx.save(); ctx.translate(1290, 650); ctx.rotate(Math.sin(t * 0.8) * 0.006); ctx.scale(-1, 1);
+  ctx.drawImage(img, -w * 0.25, -h, w, h); ctx.restore();
+}
+// Bouncing arrows pointing up, for "stretch up tall".
+function upArrows(ctx, x, y, t) {
+  for (let i = 0; i < 3; i++) {
+    const u = (t * 0.9 + i / 3) % 1;
+    ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI); ctx.translate(x, y - u * 260);
+    ctx.fillStyle = '#58B947'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(30, 4); ctx.lineTo(12, 4); ctx.lineTo(12, 30); ctx.lineTo(-12, 30); ctx.lineTo(-12, 4); ctx.lineTo(-30, 4); ctx.closePath();
+    ctx.stroke(); ctx.fill(); ctx.restore();
+  }
 }
 // Each scene: bg, camera [zoomStart, zoomEnd, cx, cy], draw(ctx, t, lt, sc, seg).
 const ELE = { h: 400, y: 620 };
@@ -594,6 +612,106 @@ const SCENES = {
         ctx.save(); ctx.globalAlpha = (1 - u) * clamp(lt - 3); D.drawHeart(ctx, 600 + i * 30 + Math.sin(u * 6 + i) * 18, 330 - u * 200, 22); ctx.restore();
       }
       D.label(ctx, 'cub', 1010, 190, 52, clamp((lt - 2.2) / 0.5), '#E85D9E');
+    },
+  },
+  // ---------- Giraffe ----------
+  neck: {
+    bg: 'bg-savanna', cam: [1.0, 1.05, 640, 360],
+    draw(ctx, t, lt, sc, seg) {
+      giraffeTree(ctx, t);
+      // Gigi reaches up into the tree from "reach the leaves" on, and again on each "up".
+      const reachSeg = segWhere(sc, /reach the leaves/i);
+      const reachAt = reachSeg ? reachSeg.start + 1.0 : Infinity;
+      const stretchSeg = segWhere(sc, /stretch up/i), upSince = sinceWord(/^up/i, t, 0.9);
+      const reaching = (t >= reachAt && (!stretchSeg || t < stretchSeg.start)) || upSince >= 0;
+      const keys = [[0, 'giraffe-stand'], ...(reaching ? [[upSince >= 0 ? t - upSince : reachAt, 'giraffe-reach']] : [])];
+      posed(ctx, t, keys, { x: 790, y: 640, h: 540, seed: 2 }, 0.25);
+      if (reaching) for (let i = 0; i < 3; i++) D.drawLeaf(ctx, 930 + i * 26 + Math.sin(t * 3 + i) * 6, 150 + ((t * 40 + i * 30) % 120), 9, t * 2 + i);
+      if (stretchSeg && t >= stretchSeg.start) upArrows(ctx, 380, 520, t);
+      D.label(ctx, seg.label || 'neck', 250, 150, 52, clamp((lt - 0.4) / 0.5), '#E8743B');
+    },
+  },
+  tongue: {
+    bg: 'bg-meadow', cam: [1.02, 1.08, 640, 360],
+    draw(ctx, t, lt, sc) {
+      giraffeTree(ctx, t);
+      // Tongue out on "tongue" and through the "stick out your tongue" game; reaching for leaves on "pull leaves".
+      const pullSeg = segWhere(sc, /pull leaves/i), gameSeg = segWhere(sc, /stick out/i);
+      const tongueSince = sinceWord(/^tongue/i, t, 1.6);
+      let pose = 'giraffe-stand', from = 0;
+      if (gameSeg && t >= gameSeg.start + 1.4) { pose = 'giraffe-tongue'; from = gameSeg.start + 1.4; }
+      else if (pullSeg && t >= pullSeg.start + 1.2 && t < pullSeg.speechEnd + 0.6) { pose = 'giraffe-reach'; from = pullSeg.start + 1.2; }
+      else if (tongueSince >= 0) { pose = 'giraffe-tongue'; from = t - tongueSince; }
+      posed(ctx, t, [[0, 'giraffe-stand'], ...(pose !== 'giraffe-stand' ? [[from, pose]] : [])], { x: 680, y: 640, h: 540, seed: 2, hop: pose === 'giraffe-tongue' && gameSeg && t > gameSeg.start ? Math.abs(Math.sin(t * 3)) * 6 : 0 }, 0.2);
+      D.label(ctx, 'tongue', 250, 150, 52, clamp((lt - 0.4) / 0.5), '#E85D9E');
+    },
+  },
+  spots: {
+    bg: 'bg-meadow', cam: [1.02, 1.1, 640, 360],
+    draw(ctx, t, lt, sc) {
+      const r = character(ctx, t, { pose: 'giraffe-front', x: 520, y: 640, h: 540, seed: 2, rot: Math.sin(t * 1.6) * 0.015 });
+      // Twinkles hop from spot to spot.
+      if (r) for (let i = 0; i < 4; i++) {
+        const u = (t * 0.7 + i / 4) % 1, a = i * 2.4 + Math.floor(t * 0.7 + i / 4) * 1.7;
+        ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI);
+        sparkles(ctx, r.x + Math.sin(a) * r.w * 0.2, r.y - r.h * (0.3 + 0.35 * ((a * 0.37) % 1)), t, 4, 22); ctx.restore();
+      }
+      // Mommy giraffe comes in to show that her spots are different.
+      const diffSeg = segWhere(sc, /no two/i);
+      const at = diffSeg ? (diffSeg.words.find(w => /^no$/i.test(w.word))?.start ?? diffSeg.start) - 0.8 : Infinity;
+      const k = ease(clamp((t - at) / 1.6));
+      if (k > 0) character(ctx, t, { pose: 'giraffe-mom', x: lerp(1500, 930, k), y: 642, h: 580, seed: 3, hop: k < 1 ? Math.abs(Math.sin(t * 6)) * 8 : 0 });
+      D.label(ctx, 'spots', 1040, 120, 52, clamp((lt - 0.4) / 0.5), '#E8743B');
+    },
+  },
+  legs: {
+    bg: 'bg-savanna', cam: [1.0, 1.04, 640, 360],
+    camAt: countCam,
+    draw(ctx, t, lt, sc, seg) {
+      const X = 640, Y = 640, HH = 560, walkEnd = 3.4;
+      // Gigi trots in, then steps on each "step".
+      const u = clamp(lt / walkEnd), walking = u < 0.97;
+      const x = lerp(-260, X, 1 - (1 - u) * (1 - u));
+      const step = sinceWord(/^step/i, t, 0.4);
+      const useWalk = !!A.walkOk && IMG['giraffe-walk'];
+      let pose = 'giraffe-stand', hop = 0, rot = 0;
+      if (walking) { hop = Math.abs(Math.sin(lt * Math.PI / 0.4)) * 10; rot = Math.sin(lt * Math.PI / 0.4) * 0.02; if (useWalk && Math.floor(lt / 0.4) % 2) pose = 'giraffe-walk'; }
+      else if (step >= 0) { hop = Math.sin(clamp(step / 0.3) * Math.PI) * 10; if (useWalk) pose = 'giraffe-walk'; }
+      character(ctx, t, { pose, blinkPose: pose === 'giraffe-stand' ? 'giraffe-blink' : null, x, y: Y, h: HH, seed: 2, hop, rot });
+      if (step >= 0.25) dust(ctx, x + 60, Y, step - 0.25);
+      if (!walking) countBubbles(ctx, t, sc, seg, X);
+    },
+  },
+  drink: {
+    bg: 'bg-waterhole', cam: [1.02, 1.08, 640, 380],
+    draw(ctx, t, lt, sc) {
+      // Gigi spreads her legs and bends down to drink on "bends down"; little ripples on each "slurp".
+      // She drinks at the left edge: giraffe-drink.png is cut off on its left side, so that side stays off screen.
+      const bendSeg = segWhere(sc, /bends down/i);
+      const at = bendSeg ? (bendSeg.words.find(w => /^bends/i.test(w.word))?.start ?? bendSeg.start + 2) : Infinity;
+      const drinking = t >= at;
+      const slurp = sinceWord(/^slurp/i, t, 0.6);
+      const r = posed(ctx, t, [[0, 'giraffe-stand'], ...(drinking ? [[at, 'giraffe-drink']] : [])],
+        { x: drinking ? 160 : 330, y: drinking ? 612 : 620, h: drinking ? 470 : 520, seed: 2, sy: slurp >= 0 ? 1 - 0.02 * Math.sin(slurp * Math.PI / 0.3) : 1 }, 0.35);
+      if (drinking && slurp >= 0 && r) D.drawDrops(ctx, r.x + r.w * 0.2, r.y - 40, t, 0.7);
+      D.label(ctx, 'drink', 1040, 140, 52, clamp((lt - 0.4) / 0.5), '#4BA3E3');
+    },
+  },
+  calf: {
+    bg: 'bg-savanna', cam: [1.0, 1.05, 640, 380],
+    draw(ctx, t, lt, sc) {
+      character(ctx, t, { pose: 'giraffe-mom', x: 880, y: 640, h: 580, seed: 3 });
+      // The calf pops up beside mommy, and wobbles on "wobble".
+      const k = outBack(clamp((lt - 0.8) / 0.6));
+      const wob = sinceWord(/^wobble/i, t, 0.9), born = segWhere(sc, /wobbly legs/i);
+      const wobbly = wob >= 0 || (born && t > born.start + 2.5 && t < born.speechEnd);
+      if (k > 0) character(ctx, t, { pose: 'giraffe-calf', x: 520, y: 640, h: 300 * k, seed: 4, flip: true,
+        rot: wobbly ? Math.sin(t * 9) * 0.06 : Math.sin(t * 1.5) * 0.015, hop: wobbly ? Math.abs(Math.sin(t * 9)) * 5 : 0 });
+      for (let i = 0; i < 5; i++) {
+        const u = (lt * 0.3 + i / 5) % 1;
+        ctx.save(); ctx.globalAlpha = (1 - u) * clamp(lt - 3); D.drawHeart(ctx, 660 + i * 30 + Math.sin(u * 6 + i) * 18, 300 - u * 180, 22); ctx.restore();
+      }
+      D.label(ctx, 'calf', 300, 150, 52, clamp((lt - 1.2) / 0.5), '#E85D9E');
     },
   },
   recap: {

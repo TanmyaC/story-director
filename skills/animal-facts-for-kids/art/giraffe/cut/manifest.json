@@ -1,0 +1,49 @@
+{
+  "aligned": {
+    "giraffe-blink": 9.75
+  },
+  "poses": {
+    "giraffe-blink": {
+      "w": 412,
+      "h": 714
+    },
+    "giraffe-calf": {
+      "w": 421,
+      "h": 617
+    },
+    "giraffe-drink": {
+      "w": 426,
+      "h": 561
+    },
+    "giraffe-front": {
+      "w": 270,
+      "h": 717
+    },
+    "giraffe-mom": {
+      "w": 732,
+      "h": 1071
+    },
+    "giraffe-reach": {
+      "w": 438,
+      "h": 771
+    },
+    "giraffe-stand": {
+      "w": 412,
+      "h": 714
+    },
+    "giraffe-tongue": {
+      "w": 389,
+      "h": 720
+    },
+    "giraffe-walk": {
+      "w": 232,
+      "h": 703
+    }
+  },
+  "props": {
+    "prop-tree": {
+      "w": 892,
+      "h": 941
+    }
+  }
+}
