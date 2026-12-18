@@ -108,8 +108,14 @@ const ANIMAL_POSES = {
     recap: ['elephant-stand', 'elephant-trunk-up', 'elephant-ears', 'elephant-stomp'] },
   lion: { stand: 'lion-stand', blink: 'lion-blink', hero: 'lion-roar', outro: 'lion-front',
     recap: ['lion-roar', 'lion-front', 'lion-walk', 'lion-cub'] },
+  giraffe: { stand: 'giraffe-stand', blink: 'giraffe-blink', hero: 'giraffe-reach', outro: 'giraffe-front',
+    recap: ['giraffe-reach', 'giraffe-tongue', 'giraffe-front', 'giraffe-calf'], heroH: 470, outroH: 460, silhouetteH: 470 },
 };
 const A = ANIMAL_POSES[ep.animal.kind] || ANIMAL_POSES.elephant;
+// "owl_side": "right" swaps sides in the scenes Ollie shares with the animal (mystery, reveal, outro),
+// so the animal stands on the left facing Ollie. mx() mirrors an x position when that is set.
+const OWL_RIGHT = ep.owl_side === 'right';
+const mx = x => OWL_RIGHT ? 1280 - x : x;
 // Natural blinks: ~every 3-5 s, 0.14 s long, offset per character.
 const blinking = (t, seed) => { const p = 3.2 + (seed % 3) * 0.7; return ((t + seed * 1.37) % p) < 0.14; };
 
@@ -151,10 +157,11 @@ function wingAngle(t) {
   return a;
 }
 // Gentle gestures, started by the word Ollie is saying. `side`: which wing (as seen on screen).
-// The animal stands to Ollie's right in every scene he shares with it, so he points with the right wing.
+// He waves and points with the wing on the animal's side (the right wing, or the left one when owl_side is right).
+const NEAR = OWL_RIGHT ? 'left' : 'right';
 const GESTURES = [
-  { re: /^(hello|friends|bye)$/, kind: 'wave', side: 'right', dur: 1.6 },
-  { re: new RegExp(`^${ep.animal.name.toLowerCase()}$`), scene: 'reveal', kind: 'point', side: 'right', dur: 1.5 },
+  { re: /^(hello|friends|bye)$/, kind: 'wave', side: NEAR, dur: 1.6 },
+  { re: new RegExp(`^${ep.animal.name.toLowerCase()}$`), scene: 'reveal', kind: 'point', side: NEAR, dur: 1.5 },
   { re: /^(yay|great)$/, kind: 'cheer', side: 'both', dur: 1.2 },
   { re: /^thank$/, kind: 'open', side: 'both', dur: 1.6 },
   { re: /^who$/, scene: 'outro', kind: 'shrug', side: 'both', dur: 1.4 },
@@ -209,7 +216,7 @@ function owl(ctx, t, x, y, h, { pose = 'owl-front', hop = 0, alpha = 1, wing = w
   if (pose === 'owl-front') p = beakOpen(t) ? 'owl-talk' : blinking(t, 1) ? 'owl-blink' : 'owl-front';
   hop += Math.abs(Math.sin(t * 2.2)) * 3;
   if (OWL_RIG && pose === 'owl-front') return owlRigged(ctx, t, p, x, y, h, { lift: Math.max(0, hop), alpha, wing });
-  return character(ctx, t, { pose: p, x, y, h, seed: 1, hop, alpha });
+  return character(ctx, t, { pose: p, x, y, h, seed: 1, hop, alpha, flip: OWL_RIGHT && /listen|wave|point/.test(p) });
 }
 // Elephant-ears pose with ears that flap: each ear stretches out from where it meets the head
 // (scripts/rig-ears.py). `spread` 1 = as drawn, 1.25 = ears wide open.
@@ -354,13 +361,14 @@ const SCENES = {
   mystery: {
     bg: 'bg-mystery', cam: [1.02, 1.08, 700, 380],
     draw(ctx, t, lt, sc, seg) {
-      owl(ctx, t, 290, 595, 340, { pose: 'owl-listen' });
+      owl(ctx, t, mx(290), 595, 340, { pose: 'owl-listen' });
       const peek = ease(clamp((lt - 0.8) / 2));
       ctx.save(); ctx.globalAlpha = 0.9;
-      sprite(ctx, `${ep.animal.kind}-silhouette`, 900 + Math.sin(t * 1.3) * 6, 610 + (1 - peek) * 120, 350, { t });
+      const sh = A.silhouetteH || 350;
+      sprite(ctx, `${ep.animal.kind}-silhouette`, mx(900) + Math.sin(t * 1.3) * 6, 610 + (1 - peek) * 120, sh, { t });
       ctx.restore();
-      D.drawQuestion(ctx, 900, 250, 0.75, t);
-      if (seg.sound) D.drawSoundRings(ctx, 900, 400, t);
+      D.drawQuestion(ctx, mx(900) + (OWL_RIGHT ? 190 : 0), 250, 0.75, t);
+      if (seg.sound) D.drawSoundRings(ctx, mx(900), 400, t);
     },
   },
   reveal: {
@@ -368,10 +376,11 @@ const SCENES = {
     draw(ctx, t, lt, sc) {
       const k = outBack(clamp(lt / 0.8));
       const keys = [[sc.start, A.hero], [sc.start + 2.6, A.stand]];
-      posed(ctx, t, keys, { x: 700, y: 585, h: 380 * k, seed: 2 });
-      if (lt < 3) sparkles(ctx, 720, 380, t, 10, 170);
-      owl(ctx, t, 230, 595, 230);
-      D.bigWord(ctx, ep.animal.name.toUpperCase(), 660, 95, 104, (lt - 0.3) / 1.2, t, { fill: 'rainbow' });
+      const ah = A.heroH || 380;
+      posed(ctx, t, keys, { x: mx(700), y: 585, h: ah * k, seed: 2 });
+      if (lt < 3) sparkles(ctx, mx(720), 585 - ah * 0.54, t, 10, 170);
+      owl(ctx, t, mx(230), 595, 230);
+      D.bigWord(ctx, ep.animal.name.toUpperCase(), mx(660), 95, 104, (lt - 0.3) / 1.2, t, { fill: 'rainbow' });
     },
   },
   big: {
@@ -597,7 +606,7 @@ const SCENES = {
         const s0 = sc.segs.find(s => s.recap === i + 1);
         const u = clamp((t - s0.start) / 0.5);
         D.card(ctx, 205 + i * 290, 360, 250, 290, u, title, c => {
-          const img = IMG[poses[i]]; const h = 170, w = img.width * h / img.height;
+          const img = IMG[poses[i]]; if (!img) return; const h = 170, w = img.width * h / img.height;
           c.drawImage(img, -w / 2, -h / 2 - 30 + Math.sin(t * 2 + i) * 4, w, h);
         });
       });
@@ -608,8 +617,8 @@ const SCENES = {
     bg: 'bg-sunset', cam: [1.0, 1.05, 640, 380],
     draw(ctx, t, lt) {
       const waving = Math.floor(lt / 3) % 2 === 1;
-      if (waving && !OWL_RIG) character(ctx, t, { pose: 'owl-wave', x: 400, y: 590, h: 370, seed: 1 }); else owl(ctx, t, 400, 590, 370);
-      character(ctx, t, { pose: A.outro, x: 880, y: 590, h: A.outro === 'lion-front' ? 330 : 360, seed: 2, rot: Math.sin(t * 1.8) * 0.025 });
+      if (waving && !OWL_RIG) character(ctx, t, { pose: 'owl-wave', x: mx(400), y: 590, h: 370, seed: 1, flip: OWL_RIGHT }); else owl(ctx, t, mx(400), 590, 370);
+      character(ctx, t, { pose: A.outro, x: mx(880), y: 590, h: A.outroH || (A.outro === 'lion-front' ? 330 : 360), seed: 2, rot: Math.sin(t * 1.8) * 0.025 });
       D.bigWord(ctx, 'Bye-bye!', 640, 100, 90, (lt - 3) / 1.2, t, { fill: 'rainbow' });
     },
   },

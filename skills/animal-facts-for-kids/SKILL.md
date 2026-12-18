@@ -63,6 +63,8 @@ For a new animal (see the Lion episode as the example):
   and write its fact scenes next to the lion ones. Shared helpers: `sinceWord(/word/)` (act on a spoken word),
   `countCam` + `countBubbles` (counting with the camera close in), `sleepyZ`, `tumble`.
 - `animal.soundVolume` (e.g. 0.65) softens a sound that is too strong for toddlers.
+- `"owl_side": "right"` puts Ollie on the right in the scenes he shares with the animal (mystery, reveal, outro), so the animal stands on the left facing him; change it now and then to break the routine.
+- `ANIMAL_POSES.<kind>.heroH / outroH / silhouetteH` size a tall animal (giraffe) in those shared scenes.
 Keep Ollie, captions, fonts and pacing unchanged.
 
 ## Voice

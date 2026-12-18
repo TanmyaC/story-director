@@ -1,0 +1,308 @@
+{
+  "id": "giraffe",
+  "language": "en",
+  "title": "Giraffe Facts for Kids | Long Neck, Purple Tongue! | Ollie's Animal Friends",
+  "voice": "en-US-JennyNeural",
+  "rate": "-12%",
+  "tts": {
+    "engine": "chatterbox",
+    "reference": "assets/voices/ollie-reference.mp3",
+    "tempo": 0.85
+  },
+  "shared_art": "art/elephant",
+  "owl_side": "right",
+  "animal": {
+    "kind": "giraffe",
+    "name": "Giraffe",
+    "body": "#F3D27A",
+    "shade": "#E39A4A",
+    "inner": "#FBE9B8"
+  },
+  "facts_checked": [
+    {
+      "claim": "Giraffes are the tallest mammals / tallest animals on land.",
+      "source": "National Geographic: Giraffe (nationalgeographic.com/animals/mammals/facts/giraffe); PBS Nature giraffe fact sheet"
+    },
+    {
+      "claim": "A giraffe's long neck lets it reach leaves high in trees.",
+      "source": "National Geographic: Giraffe; National Geographic Kids: Giraffe"
+    },
+    {
+      "claim": "Giraffes have a long tongue (about 21 inches / 50 cm), dark in color, used to pull leaves from branches.",
+      "source": "National Geographic: Giraffe (21-inch tongue); San Diego Zoo Wildlife Alliance giraffe fact sheet"
+    },
+    {
+      "claim": "Each giraffe's coat pattern is unique.",
+      "source": "PBS Nature giraffe fact sheet; San Diego Zoo Wildlife Alliance giraffe fact sheet"
+    },
+    {
+      "claim": "Giraffes spread their front legs (or kneel) and bend down to drink.",
+      "source": "Los Angeles Zoo: Masai giraffe; Discover Wildlife giraffe facts"
+    },
+    {
+      "claim": "A baby giraffe is called a calf and can stand within about an hour of birth.",
+      "source": "PBS Nature giraffe fact sheet; Discover Wildlife giraffe facts"
+    },
+    {
+      "claim": "Giraffes have four legs.",
+      "source": "Common knowledge"
+    }
+  ],
+  "recap_items": [
+    "Very tall",
+    "Purple tongue",
+    "Pretty spots",
+    "Baby calf"
+  ],
+  "music": {
+    "file": "bgm-carefree.mp3",
+    "volume": 0.1,
+    "credit": "\"Carefree\" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0"
+  },
+  "segments": [
+    {
+      "scene": "intro",
+      "say": "Hello, friends! It's me, Ollie the Owl! Hoo, hoo!",
+      "pause": 0.6,
+      "seed": 1
+    },
+    {
+      "scene": "intro",
+      "say": "Are you ready to meet a new animal friend today? Yay! Let's go!",
+      "pause": 1.0
+    },
+    {
+      "scene": "mystery",
+      "say": "Look! Somebody is hiding behind the tree.",
+      "pause": 1.0
+    },
+    {
+      "scene": "mystery",
+      "say": "Somebody very, very tall... with a very, very long neck!",
+      "pause": 1.2
+    },
+    {
+      "scene": "mystery",
+      "say": "Who could it be? Hmm. Let's find out!",
+      "pause": 0.8,
+      "mood": "curious"
+    },
+    {
+      "scene": "reveal",
+      "say": "It's a giraffe!",
+      "pause": 0.8
+    },
+    {
+      "scene": "reveal",
+      "say": "Can you say giraffe?",
+      "pause": 3.0,
+      "big": "GIRAFFE"
+    },
+    {
+      "scene": "reveal",
+      "say": "Giraffe! A tall giraffe!",
+      "pause": 0.8,
+      "big": "GIRAFFE"
+    },
+    {
+      "scene": "neck",
+      "say": "Giraffes are the tallest animals in the whole world!",
+      "pause": 0.8,
+      "label": "tall"
+    },
+    {
+      "scene": "neck",
+      "say": "Look at the giraffe's long, long neck.",
+      "pause": 0.8,
+      "label": "neck"
+    },
+    {
+      "scene": "neck",
+      "say": "With her long neck, she can reach the leaves at the very top of the tree. Yum, yum!",
+      "pause": 1.0,
+      "label": "neck"
+    },
+    {
+      "scene": "neck",
+      "say": "Can you stretch up tall like a giraffe? Up, up, up!",
+      "pause": 3.0,
+      "label": "neck",
+      "mood": "playful"
+    },
+    {
+      "scene": "neck",
+      "say": "Wow! You are so tall!",
+      "pause": 0.8,
+      "label": "neck"
+    },
+    {
+      "scene": "tongue",
+      "say": "Giraffes have a very long tongue. And it is dark purple!",
+      "pause": 0.8,
+      "label": "tongue"
+    },
+    {
+      "scene": "tongue",
+      "say": "The giraffe uses her long tongue to pull leaves off the tree.",
+      "pause": 0.8,
+      "label": "tongue"
+    },
+    {
+      "scene": "tongue",
+      "say": "Can you stick out your tongue like a giraffe?",
+      "pause": 3.0,
+      "label": "tongue",
+      "mood": "playful"
+    },
+    {
+      "scene": "tongue",
+      "say": "Silly tongues! Hee, hee!",
+      "pause": 0.8,
+      "label": "tongue"
+    },
+    {
+      "scene": "spots",
+      "say": "Look at the giraffe's pretty spots!",
+      "pause": 0.8,
+      "label": "spots"
+    },
+    {
+      "scene": "spots",
+      "say": "Every giraffe has its very own spots. No two giraffes look the same!",
+      "pause": 1.0,
+      "label": "spots"
+    },
+    {
+      "scene": "spots",
+      "say": "Can you say spots?",
+      "pause": 3.0,
+      "label": "spots"
+    },
+    {
+      "scene": "spots",
+      "say": "Spots! Pretty spots!",
+      "pause": 0.8,
+      "label": "spots"
+    },
+    {
+      "scene": "legs",
+      "say": "How many legs does a giraffe have? Let's count together!",
+      "pause": 0.8,
+      "count": 0
+    },
+    {
+      "scene": "legs",
+      "say": "One leg!",
+      "pause": 0.9,
+      "count": 1,
+      "mood": "happy"
+    },
+    {
+      "scene": "legs",
+      "say": "Two legs!",
+      "pause": 0.9,
+      "count": 2,
+      "mood": "happy"
+    },
+    {
+      "scene": "legs",
+      "say": "Three legs!",
+      "pause": 0.9,
+      "count": 3,
+      "mood": "happy"
+    },
+    {
+      "scene": "legs",
+      "say": "Four legs!",
+      "pause": 1.0,
+      "count": 4,
+      "mood": "happy"
+    },
+    {
+      "scene": "legs",
+      "say": "A giraffe has four long legs. Step... step... step!",
+      "pause": 1.0,
+      "count": 4,
+      "mood": "playful"
+    },
+    {
+      "scene": "drink",
+      "say": "When a giraffe is thirsty, she goes to the water.",
+      "pause": 0.8,
+      "label": "drink"
+    },
+    {
+      "scene": "drink",
+      "say": "But her neck is so long! So she spreads her legs wide, and bends down to drink.",
+      "pause": 1.0,
+      "label": "drink"
+    },
+    {
+      "scene": "drink",
+      "say": "Slurp... slurp... slurp!",
+      "pause": 1.0,
+      "label": "drink",
+      "mood": "playful"
+    },
+    {
+      "scene": "calf",
+      "say": "And look who is here! A baby giraffe is called a calf.",
+      "pause": 0.8,
+      "label": "calf"
+    },
+    {
+      "scene": "calf",
+      "say": "Can you say calf?",
+      "pause": 3.0,
+      "label": "calf"
+    },
+    {
+      "scene": "calf",
+      "say": "Calf! A baby giraffe can stand up on its wobbly legs very soon after it is born.",
+      "pause": 0.8,
+      "label": "calf"
+    },
+    {
+      "scene": "calf",
+      "say": "Wobble, wobble! Mommy giraffe takes good care of her baby.",
+      "pause": 1.0,
+      "label": "calf",
+      "mood": "playful"
+    },
+    {
+      "scene": "recap",
+      "say": "Today we learned. Giraffes are the tallest animals.",
+      "pause": 0.8,
+      "recap": 1
+    },
+    {
+      "scene": "recap",
+      "say": "They have a long, purple tongue.",
+      "pause": 0.8,
+      "recap": 2
+    },
+    {
+      "scene": "recap",
+      "say": "Every giraffe has its very own spots.",
+      "pause": 0.8,
+      "recap": 3
+    },
+    {
+      "scene": "recap",
+      "say": "And a baby giraffe is called a calf! What a wonderful animal!",
+      "pause": 1.0,
+      "recap": 4
+    },
+    {
+      "scene": "outro",
+      "say": "Thank you for learning with me! Next time, we will meet an animal with black and white stripes!",
+      "pause": 0.8
+    },
+    {
+      "scene": "outro",
+      "say": "Who could that be? See you soon, friends! Bye, bye! Hoo, hoo!",
+      "pause": 3.6
+    }
+  ],
+  "channel": "Ollie Hoo"
+}
