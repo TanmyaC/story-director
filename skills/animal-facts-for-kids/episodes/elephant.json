@@ -101,7 +101,7 @@
     },
     {
       "scene": "reveal",
-      "say": "Elephant! Great job!",
+      "say": "Elephant! A big elephant!",
       "pause": 0.8,
       "big": "ELEPHANT"
     },
