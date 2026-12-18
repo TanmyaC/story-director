@@ -108,10 +108,10 @@ function chatterboxAll(ep, skillRoot, cacheDir) {
   const results = new Map(), jobs = [];
   for (const s of ep.segments.filter(x => x.say)) {
     const m = MOODS[moodFor(s)] || MOODS.happy;
-    const key = crypto.createHash('sha1').update(`cb|${refHash}|${m.exaggeration}|${m.cfg}|${s.say}`).digest('hex').slice(0, 16);
+    const key = crypto.createHash('sha1').update(`cb|${refHash}|${m.exaggeration}|${m.cfg}|${s.say}${s.seed != null ? `|seed${s.seed}` : ''}`).digest('hex').slice(0, 16);
     const wav = path.join(cacheDir, `${key}.wav`), json = path.join(cacheDir, `${key}.cb.json`);
     results.set(s, { wav, json });
-    if (!(fs.existsSync(wav) && fs.existsSync(json)) && !jobs.some(j => j.wav === wav)) jobs.push({ text: s.say, wav, json, ...m });
+    if (!(fs.existsSync(wav) && fs.existsSync(json)) && !jobs.some(j => j.wav === wav)) jobs.push({ text: s.say, wav, json, ...m, ...(s.seed != null ? { seed: s.seed } : {}) }); // "seed": try another take of a line
   }
   if (jobs.length) {
     const spec = path.join(cacheDir, 'jobs.json');

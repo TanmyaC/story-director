@@ -54,7 +54,8 @@
     {
       "scene": "intro",
       "say": "Hello, friends! It's me, Ollie the Owl! Hoo, hoo!",
-      "pause": 0.6
+      "pause": 0.6,
+      "seed": 1
     },
     {
       "scene": "intro",

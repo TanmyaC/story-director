@@ -64,6 +64,7 @@ or leave it out and it is picked automatically (`!` excited, `?` curious, facts 
 Lines are cached in `out/<id>/tts/`; change a line's text or mood and only that line is remade.
 If one take sounds odd, add `"mood"` or reword it slightly and re-render. Avoid one-word lines ("One."):
 the voice mumbles them; say "One leg!" instead.
+If a take sounds echoey or garbled, add `"seed": 1` (or 2, 3...) to that segment for a fresh take of the same line.
 
 One-time install (about 2 GB, kept out of git under `models/`):
 

@@ -332,27 +332,14 @@ const SCENES = {
       const r = character(ctx, t, { pose, blinkPose: pose === 'elephant-stand' ? 'elephant-blink' : null, x, y: Y, h: HH, seed: 2, hop, rot });
       if (st >= 0.28) dust(ctx, x + 110, Y, st - 0.28);
       if (walking && u < 0.97 && step < 0.25) dust(ctx, x + 40, Y, step);
-      // Counting: each leg lights up as it is counted, with a numbered bubble joined to its foot.
+      // Counting: a numbered bubble pops up for each leg (the camera is close on the legs).
       const n = seg.count || 0;
       if (!n || pose !== 'elephant-stand') return;
-      const legs = [[0.19, 0.42, 0.30], [0.42, 0.51, 0.465], [0.50, 0.71, 0.61], [0.71, 0.79, 0.745]]; // x from, x to, foot
-      const img = IMG['elephant-stand'], w = img.width * HH / img.height, left = x - w / 2;
       for (let i = 0; i < n && i < 4; i++) {
         const s0 = sc.segs.find(s => s.count === i + 1);
         const since = t - s0.start, current = seg === s0;
         const k = outBack(clamp(since / 0.4));
-        const [f0, f1, ff] = legs[i];
-        if (current) {
-          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 + 0.2 * Math.sin(since * 9);
-          const gr = ctx.createRadialGradient(left + ff * w, Y - 4, 2, left + ff * w, Y - 4, 46);
-          gr.addColorStop(0, 'rgba(255,220,90,0.9)'); gr.addColorStop(1, 'rgba(255,220,90,0)');
-          ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(left + ff * w, Y - 4, 46, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        }
-        const fx = left + ff * w, fy = Y - 6;
         const bx = X + (i - 1.5) * 130, by = 590;
-        ctx.save(); ctx.globalAlpha = clamp(k); ctx.strokeStyle = '#FF8A3D'; ctx.lineWidth = current ? 6 : 4; ctx.setLineDash(current ? [] : [6, 8]);
-        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(bx, by - 36); ctx.stroke();
-        ctx.setLineDash([]); ctx.fillStyle = '#FF8A3D'; ctx.beginPath(); ctx.arc(fx, fy, current ? 7 : 5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         const pulse = current ? 1 + 0.08 * Math.sin(since * 9) : 1;
         ctx.save(); ctx.translate(bx, by); ctx.scale(k * pulse, k * pulse);
         ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2); ctx.fillStyle = current ? '#FF6B1A' : '#FF8A3D'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
