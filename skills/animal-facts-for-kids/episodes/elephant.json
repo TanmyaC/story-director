@@ -293,7 +293,7 @@
     {
       "scene": "outro",
       "say": "Who could that be? See you soon, friends! Bye, bye! Hoo, hoo!",
-      "pause": 1.5
+      "pause": 3.6
     }
   ],
   "recap_items": [
@@ -306,5 +306,6 @@
     "file": "bgm-carefree.mp3",
     "volume": 0.1,
     "credit": "\"Carefree\" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0"
-  }
+  },
+  "channel": "Ollie Hoo"
 }

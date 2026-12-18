@@ -59,7 +59,13 @@ async function loadFolder(dir, shared) {
   const rig = path.join(dir, 'cut', 'owl-rig.json');
   if (fs.existsSync(rig)) OWL_RIG = JSON.parse(fs.readFileSync(rig, 'utf8'));
 }
+let BRAND = null, TAIL_RIGS = {};
 async function loadArt() {
+  // Channel branding (assets/brand/ollie-hoo-logo.png): corner badge and end card.
+  const logo = path.join(SKILL, 'assets', 'brand', 'ollie-hoo-logo.png');
+  if (fs.existsSync(logo)) BRAND = { img: await loadImage(logo), name: ep.channel || 'Ollie Hoo' };
+  for (const f of fs.existsSync(path.join(artDir, 'cut')) ? fs.readdirSync(path.join(artDir, 'cut')) : [])
+    if (f.endsWith('-tail-rig.json')) TAIL_RIGS[f.replace('-tail-rig.json', '')] = JSON.parse(fs.readFileSync(path.join(artDir, 'cut', f), 'utf8'));
   if (ep.shared_art) await loadFolder(path.join(SKILL, ep.shared_art), true);
   await loadFolder(artDir, false);
   if (OWL_RIG && !IMG['owl-wing-left']) OWL_RIG = null;
@@ -300,6 +306,21 @@ function countBubbles(ctx, t, sc, seg, X) {
     ctx.restore();
   }
 }
+// A pose whose tail swings on its own (scripts/rig-tail.py): tail drawn behind, turned at the join.
+function tailPose(ctx, t, name, { x, y, h, angle = 0, seed = 2 }) {
+  const rig = TAIL_RIGS[name], body = IMG[`${name}-body`];
+  if (!rig || !body) return character(ctx, t, { pose: name, x, y, h, seed, rot: angle * Math.PI / 180 * 0.15 });
+  const k = h / body.height, w = body.width * k;
+  shadow(ctx, x, y, w);
+  const breathe = Math.sin(t * 2 * Math.PI / 2.8 + seed) * 0.012;
+  ctx.save(); ctx.translate(x, y); ctx.scale(1 - breathe * 0.5, 1 + breathe); ctx.translate(-w / 2, -h);
+  const [px, py] = rig.pivot;
+  ctx.save(); ctx.translate(px * w, py * h); ctx.rotate(angle * Math.PI / 180); ctx.translate(-px * w, -py * h);
+  ctx.drawImage(IMG[`${name}-tailpart`], 0, 0, w, h); ctx.restore();
+  ctx.drawImage(body, 0, 0, w, h);
+  ctx.restore();
+  return { x, y, w, h };
+}
 // Floating "Z"s for a sleeping animal.
 function sleepyZ(ctx, x, y, t) {
   for (let i = 0; i < 3; i++) {
@@ -492,10 +513,11 @@ const SCENES = {
   tail: {
     bg: 'bg-meadow', cam: [1.02, 1.1, 640, 380],
     draw(ctx, t, lt) {
-      // Leo looks back at his tail and swishes it on every "swish".
-      const sw = sinceWord(/^swish/i, t, 0.5);
-      const r = posed(ctx, t, [[0, 'lion-tail'], ...(sw >= 0 && sw < 0.25 ? [[t - sw, 'lion-stand']] : [])], { x: 640, y: 590, h: 380, seed: 2, rot: sw >= 0 ? Math.sin(sw * Math.PI * 4) * 0.02 : 0 }, 0.1);
-      if (sw >= 0 && r) D.drawWind(ctx, r.x - r.w * 0.55, r.y - r.h * 0.9, t);
+      // Leo looks back at his tail; only the tail swishes, on every "swish" (plus a gentle idle wag).
+      const sw = sinceWord(/^swish/i, t, 0.7);
+      const angle = 3 * Math.sin(t * 2.2) + (sw >= 0 ? 13 * Math.sin(sw * Math.PI * 2 / 0.7) * (1 - sw / 0.7) : 0);
+      const r = tailPose(ctx, t, 'lion-tail', { x: 640, y: 590, h: 380, angle });
+      if (sw >= 0 && sw < 0.5 && r) D.drawWind(ctx, r.x - r.w * 0.55, r.y - r.h * 0.9, t);
       D.label(ctx, 'tail', 1010, 150, 52, clamp((lt - 0.4) / 0.5), '#8A5CF6');
     },
   },
@@ -617,8 +639,38 @@ function drawFrame(ctx, t, scale) {
   } else drawScene(ctx, i, t);
   const seg = segAt(sc, t);
   if (seg.words?.length) D.caption(ctx, seg.words, t);
+  if (BRAND) brand(ctx, t);
   const a = Math.max(1 - t / 0.8, 1 - (duration - t) / 1.0, 0);
   if (a > 0) { ctx.fillStyle = `rgba(255,255,255,${clamp(a)})`; ctx.fillRect(0, 0, W, H); }
+}
+
+// Channel branding: a small round badge with the channel name in the top-left corner,
+// and an end card with the big logo for the last few seconds.
+const END_CARD = 3.2;
+function brand(ctx, t) {
+  const lastWord = timeline.segs[timeline.segs.length - 1].speechEnd ?? 0;
+  const cardAt = Math.max(duration - END_CARD, lastWord + 0.2); // never over Ollie's last words
+  const end = clamp((t - cardAt) / 0.5);
+  const badge = clamp((t - 0.8) / 0.6) * (1 - end);
+  if (badge > 0) {
+    ctx.save(); ctx.globalAlpha = 0.92 * badge;
+    ctx.font = '800 24px Nunito';
+    const tw = ctx.measureText(BRAND.name).width;
+    ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.beginPath(); ctx.roundRect(40, 32, 76 + tw, 44, 22); ctx.fill();
+    ctx.beginPath(); ctx.arc(58, 54, 33, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.drawImage(BRAND.img, 28, 24, 60, 60);
+    ctx.fillStyle = '#8A5A2B'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(BRAND.name, 98, 55);
+    ctx.restore();
+  }
+  if (end > 0) {
+    ctx.save(); ctx.globalAlpha = end;
+    ctx.fillStyle = 'rgba(255,250,240,0.9)'; ctx.fillRect(0, 0, W, H);
+    const k = outBack(end), r = 130 * k;
+    ctx.beginPath(); ctx.arc(640, 300, r + 8, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.drawImage(BRAND.img, 640 - r, 300 - r, r * 2, r * 2);
+    ctx.restore();
+    D.bigWord(ctx, BRAND.name, 640, 520, 84, (t - cardAt - 0.2) / 0.8, t, { fill: 'rainbow' });
+  }
 }
 
 // ---------- Encode ----------
