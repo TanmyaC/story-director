@@ -117,7 +117,8 @@
       "scene": "roar",
       "say": "Lions can roar. A lion's roar is very, very loud.",
       "pause": 0.6,
-      "label": "ROAR!"
+      "label": "ROAR!",
+      "seed": 1
     },
     {
       "scene": "roar",
@@ -160,7 +161,8 @@
       "scene": "mane",
       "say": "Mane! Great job!",
       "pause": 1.0,
-      "label": "mane"
+      "label": "mane",
+      "seed": 1
     },
     {
       "scene": "tail",
@@ -220,7 +222,8 @@
       "say": "Four paws!",
       "pause": 0.9,
       "count": 4,
-      "mood": "happy"
+      "mood": "happy",
+      "seed": 1
     },
     {
       "scene": "paws",
