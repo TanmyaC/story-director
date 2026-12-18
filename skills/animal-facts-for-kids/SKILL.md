@@ -53,8 +53,17 @@ If backgrounds are smaller than 1920 px wide, run `models/chatterbox-venv/bin/py
 It removes the white background and stray slivers, and lines up blink/talk images with their base pose
 so only the eyes or beak change. Check that nothing touches the image edges before accepting a pose.
 
-For a new animal, copy the elephant scenes in `scripts/render-storybook.mjs` and map its poses
-to the fact scenes. Keep Ollie, captions, fonts and pacing unchanged.
+For a new animal (see the Lion episode as the example):
+- Set `"shared_art": "art/elephant"` in the episode to reuse Ollie, the backgrounds and the butterflies,
+  so only the new animal's pictures are needed.
+- If its poses arrive as one combined picture, cut it into one file per pose in `art/<animal>/poses/`.
+  If they are small (under ~700 px), run `models/chatterbox-venv/bin/python -I scripts/upscale-backgrounds.py art/<animal> --poses`
+  (originals kept in `poses-original/`), then `prep-art.py`. Add its blink to `VARIANTS` in prep-art.py.
+- Add the animal to `ANIMAL_POSES` in `render-storybook.mjs` (stand, blink, reveal pose, goodbye pose, 4 recap pictures)
+  and write its fact scenes next to the lion ones. Shared helpers: `sinceWord(/word/)` (act on a spoken word),
+  `countCam` + `countBubbles` (counting with the camera close in), `sleepyZ`, `tumble`.
+- `animal.soundVolume` (e.g. 0.65) softens a sound that is too strong for toddlers.
+Keep Ollie, captions, fonts and pacing unchanged.
 
 ## Voice
 

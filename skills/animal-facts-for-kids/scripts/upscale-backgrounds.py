@@ -5,6 +5,10 @@
 
 Reads <art>/backgrounds/*.png, writes <art>/backgrounds-hd/*.jpg at 2560x1440.
 The renderer uses backgrounds-hd/ when it exists. Originals are never changed.
+
+  ... upscale-backgrounds.py art/lion --poses
+doubles small pose pictures instead: originals are moved to <art>/poses-original/ and the
+sharper 2x versions written to <art>/poses/ (then run prep-art.py as usual).
 A little of the plain (Lanczos) resize is mixed back in so the watercolor paper
 texture survives instead of looking plastic.
 """
@@ -39,8 +43,25 @@ def upscale(model, img):
     return Image.fromarray(arr)
 
 
-def main(art):
+def poses(art, model):
+    src, keep = art / 'poses', art / 'poses-original'
+    keep.mkdir(exist_ok=True)
+    for p in sorted(src.glob('*.png')):
+        orig = keep / p.name
+        if not orig.exists():
+            p.rename(orig)
+        img = Image.open(orig).convert('RGB')
+        size = (img.width * 2, img.height * 2)
+        big = upscale(model.model, img).resize(size, Image.LANCZOS)
+        Image.blend(big, img.resize(size, Image.LANCZOS), TEXTURE_MIX).save(src / p.name)
+        print(f'  {p.name}: {img.width}x{img.height} -> {size[0]}x{size[1]}', flush=True)
+
+
+def main(art, pose_mode=False):
     art = Path(art)
+    if pose_mode:
+        model = ModelLoader().load_from_file(str(SKILL / 'models/upscale/RealESRGAN_x4plus.pth')).eval()
+        return poses(art, model)
     src, dst = art / 'backgrounds', art / 'backgrounds-hd'
     dst.mkdir(exist_ok=True)
     torch.set_num_threads(max(1, torch.get_num_threads()))
@@ -55,4 +76,4 @@ def main(art):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'art/elephant')
+    main(next((a for a in sys.argv[1:] if not a.startswith('--')), 'art/elephant'), '--poses' in sys.argv)

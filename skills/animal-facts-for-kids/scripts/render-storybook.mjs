@@ -87,14 +87,23 @@ function wordAt(t) {
 }
 // Beak open on a syllable rhythm while a word is being spoken.
 const beakOpen = t => { const w = wordAt(t); return !!w && ((t - w.start) % 0.2) < 0.12; };
-// Seconds since the narrator last said "stomp" (or -1): the elephant stomps on each one.
-let STOMPS = null;
-function sinceStomp(t, win = 0.45) {
-  STOMPS ??= timeline.segs.flatMap(s => (s.words || []).filter(w => /stomp/i.test(w.word)).map(w => w.start));
+// Seconds since the narrator last said a word matching `re` (or -1), e.g. the elephant stomps on each "stomp".
+const WORD_TIMES = new Map();
+function sinceWord(re, t, win = 0.45) {
+  if (!WORD_TIMES.has(re.source)) WORD_TIMES.set(re.source, timeline.segs.flatMap(s => (s.words || []).filter(w => re.test(w.word)).map(w => w.start)));
   let best = -1;
-  for (const st of STOMPS) if (t >= st - 0.05 && t - st < win) best = t - st;
+  for (const st of WORD_TIMES.get(re.source)) if (t >= st - 0.05 && t - st < win) best = t - st;
   return best;
 }
+const sinceStomp = (t, win) => sinceWord(/stomp/i, t, win);
+// Which pictures each animal uses in the scenes all episodes share.
+const ANIMAL_POSES = {
+  elephant: { stand: 'elephant-stand', blink: 'elephant-blink', hero: 'elephant-trunk-up', outro: 'elephant-trunk-up',
+    recap: ['elephant-stand', 'elephant-trunk-up', 'elephant-ears', 'elephant-stomp'] },
+  lion: { stand: 'lion-stand', blink: 'lion-blink', hero: 'lion-roar', outro: 'lion-front',
+    recap: ['lion-roar', 'lion-front', 'lion-walk', 'lion-cub'] },
+};
+const A = ANIMAL_POSES[ep.animal.kind] || ANIMAL_POSES.elephant;
 // Natural blinks: ~every 3-5 s, 0.14 s long, offset per character.
 const blinking = (t, seed) => { const p = 3.2 + (seed % 3) * 0.7; return ((t + seed * 1.37) % p) < 0.14; };
 
@@ -139,7 +148,7 @@ function wingAngle(t) {
 // The animal stands to Ollie's right in every scene he shares with it, so he points with the right wing.
 const GESTURES = [
   { re: /^(hello|friends|bye)$/, kind: 'wave', side: 'right', dur: 1.6 },
-  { re: /^elephant$/, scene: 'reveal', kind: 'point', side: 'right', dur: 1.5 },
+  { re: new RegExp(`^${ep.animal.name.toLowerCase()}$`), scene: 'reveal', kind: 'point', side: 'right', dur: 1.5 },
   { re: /^(yay|great)$/, kind: 'cheer', side: 'both', dur: 1.2 },
   { re: /^thank$/, kind: 'open', side: 'both', dur: 1.6 },
   { re: /^who$/, scene: 'outro', kind: 'shrug', side: 'both', dur: 1.4 },
@@ -223,7 +232,7 @@ function posed(ctx, t, keys, opts, fade = 0.22) {
   const prev = i > 0 ? keys[i - 1][1] : null;
   const u = prev ? clamp((t - t0) / fade) : 1;
   if (prev && u < 1) character(ctx, t, { ...opts, pose: prev, blinkPose: null, alpha: (opts.alpha ?? 1) * (1 - u) });
-  return character(ctx, t, { ...opts, pose: cur, blinkPose: cur === 'elephant-stand' ? 'elephant-blink' : null, alpha: (opts.alpha ?? 1) * u });
+  return character(ctx, t, { ...opts, pose: cur, blinkPose: cur === A.stand ? A.blink : null, alpha: (opts.alpha ?? 1) * u });
 }
 // Painted background, cover-fit, with slow drift. `depth` < 1 moves less than the characters.
 function background(ctx, name, t, lt, cam) {
@@ -268,6 +277,47 @@ function dust(ctx, x, y, since) {
 }
 
 // ---------- Scenes ----------
+// Counting scenes: while counting, the camera moves in close on the legs so all four are easy to see.
+function countCam(t, lt, sc, cam) {
+  const first = sc.segs.find(s => s.count === 1), last = sc.segs.find(s => s.count === 4);
+  if (!first || !last) return {};
+  const inK = ease(clamp((t - first.start + 0.6) / 0.9)), outK = ease(clamp((t - last.speechEnd - 0.5) / 0.9));
+  const k = inK * (1 - outK);
+  return { z: lerp(cam.z, 1.55, k), x: lerp(cam.x, 640, k), y: lerp(cam.y, 470, k) };
+}
+// A numbered bubble pops up for each leg or paw as it is counted.
+function countBubbles(ctx, t, sc, seg, X) {
+  const n = seg.count || 0;
+  for (let i = 0; i < n && i < 4; i++) {
+    const s0 = sc.segs.find(s => s.count === i + 1);
+    const since = t - s0.start, current = seg === s0;
+    const k = outBack(clamp(since / 0.4));
+    const bx = X + (i - 1.5) * 130, by = 590;
+    const pulse = current ? 1 + 0.08 * Math.sin(since * 9) : 1;
+    ctx.save(); ctx.translate(bx, by); ctx.scale(k * pulse, k * pulse);
+    ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2); ctx.fillStyle = current ? '#FF6B1A' : '#FF8A3D'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+    ctx.font = '900 46px Nunito'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#FFF'; ctx.fillText(String(i + 1), 0, 2);
+    ctx.restore();
+  }
+}
+// Floating "Z"s for a sleeping animal.
+function sleepyZ(ctx, x, y, t) {
+  for (let i = 0; i < 3; i++) {
+    const u = (t * 0.35 + i / 3) % 1;
+    ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * 0.9;
+    ctx.font = `900 ${28 + u * 26}px Nunito`; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = '#FFFFFF'; ctx.fillStyle = '#7A86E0';
+    const zx = x + u * 70 + Math.sin(u * 6 + i) * 12, zy = y - u * 150;
+    ctx.strokeText('Z', zx, zy); ctx.fillText('Z', zx, zy); ctx.restore();
+  }
+}
+// A cub rolling: spins around its middle while it moves.
+function tumble(ctx, t, name, x, y, h, angle, hop = 0) {
+  const img = IMG[name]; if (!img) return;
+  shadow(ctx, x, y, img.width * h / img.height, hop);
+  ctx.save(); ctx.translate(x, y - h / 2 - hop); ctx.rotate(angle);
+  sprite(ctx, name, 0, h / 2, h, { t, seed: 4 });
+  ctx.restore();
+}
 // Each scene: bg, camera [zoomStart, zoomEnd, cx, cy], draw(ctx, t, lt, sc, seg).
 const ELE = { h: 400, y: 620 };
 const SCENES = {
@@ -296,7 +346,7 @@ const SCENES = {
     bg: 'bg-savanna', cam: [1.0, 1.05, 660, 380],
     draw(ctx, t, lt, sc) {
       const k = outBack(clamp(lt / 0.8));
-      const keys = [[sc.start, 'elephant-trunk-up'], [sc.start + 2.6, 'elephant-stand']];
+      const keys = [[sc.start, A.hero], [sc.start + 2.6, A.stand]];
       posed(ctx, t, keys, { x: 700, y: 585, h: 380 * k, seed: 2 });
       if (lt < 3) sparkles(ctx, 720, 380, t, 10, 170);
       owl(ctx, t, 230, 595, 230);
@@ -354,14 +404,7 @@ const SCENES = {
   },
   legs: {
     bg: 'bg-savanna', cam: [1.0, 1.04, 640, 370],
-    // While counting, the camera moves in close on the legs so all four are easy to see.
-    camAt(t, lt, sc, cam) {
-      const first = sc.segs.find(s => s.count === 1), last = sc.segs.find(s => s.count === 4);
-      if (!first || !last) return {};
-      const inK = ease(clamp((t - first.start + 0.6) / 0.9)), outK = ease(clamp((t - last.speechEnd - 0.5) / 0.9));
-      const k = inK * (1 - outK);
-      return { z: lerp(cam.z, 1.55, k), x: lerp(cam.x, 640, k), y: lerp(cam.y, 470, k) };
-    },
+    camAt: countCam,
     draw(ctx, t, lt, sc, seg) {
       const X = 640, Y = 505, HH = 420, walkEnd = 3.4;
       // Ellie walks in from the left while Ollie asks the question.
@@ -374,20 +417,7 @@ const SCENES = {
       const r = character(ctx, t, { pose, blinkPose: pose === 'elephant-stand' ? 'elephant-blink' : null, x, y: Y, h: HH, seed: 2, hop, rot });
       if (st >= 0.28) dust(ctx, x + 110, Y, st - 0.28);
       if (walking && u < 0.97 && step < 0.25) dust(ctx, x + 40, Y, step);
-      // Counting: a numbered bubble pops up for each leg (the camera is close on the legs).
-      const n = seg.count || 0;
-      if (!n || pose !== 'elephant-stand') return;
-      for (let i = 0; i < n && i < 4; i++) {
-        const s0 = sc.segs.find(s => s.count === i + 1);
-        const since = t - s0.start, current = seg === s0;
-        const k = outBack(clamp(since / 0.4));
-        const bx = X + (i - 1.5) * 130, by = 590;
-        const pulse = current ? 1 + 0.08 * Math.sin(since * 9) : 1;
-        ctx.save(); ctx.translate(bx, by); ctx.scale(k * pulse, k * pulse);
-        ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2); ctx.fillStyle = current ? '#FF6B1A' : '#FF8A3D'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
-        ctx.font = '900 46px Nunito'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#FFF'; ctx.fillText(String(i + 1), 0, 2);
-        ctx.restore();
-      }
+      if (pose === 'elephant-stand') countBubbles(ctx, t, sc, seg, X);
     },
   },
   eat: {
@@ -433,11 +463,113 @@ const SCENES = {
       else character(ctx, t, { pose: 'owl-wave', x: 190, y: 600, h: 210, seed: 1, hop: beat * 10 });
     },
   },
+
+  // ---------- Lion ----------
+  roar: {
+    bg: 'bg-savanna', cam: [1.0, 1.06, 640, 380],
+    draw(ctx, t, lt, sc, seg) {
+      // Leo roars on the word "roar" and while the real roar plays; sound rings come out of his mouth.
+      const since = sinceWord(/^roar/i, t, 1.0), roaring = !!seg.sound || since >= 0;
+      const roarFrom = seg.sound ? seg.start : t - since;
+      const r = posed(ctx, t, [[0, 'lion-stand'], ...(roaring ? [[roarFrom, 'lion-roar']] : [])], { x: 640, y: 590, h: 380, seed: 2, sx: roaring ? 1 + 0.015 * Math.sin(t * 30) : 1 }, 0.12);
+      if (roaring && r) D.drawSoundRings(ctx, r.x + r.w * 0.42, r.y - r.h * 0.7, t);
+      D.label(ctx, 'ROAR!', 640, 90, 60, clamp((lt - 0.4) / 0.5), '#E8743B');
+    },
+  },
+  mane: {
+    bg: 'bg-meadow', cam: [1.02, 1.08, 640, 380],
+    draw(ctx, t, lt, sc) {
+      character(ctx, t, { pose: 'lion-front', x: 540, y: 590, h: 400, seed: 2 });
+      if (lt < 3.5) sparkles(ctx, 540, 330, t, 10, 150);
+      // Mommy lion (no mane) walks in when Ollie mentions her.
+      const momSeg = segWhere(sc, /mommy/i);
+      const momAt = momSeg ? (momSeg.words.find(w => /mommy/i.test(w.word))?.start ?? momSeg.start) - 0.6 : Infinity;
+      const k = ease(clamp((t - momAt) / 1.6));
+      if (k > 0) character(ctx, t, { pose: 'lioness', x: lerp(1500, 960, k), y: 592, h: 300, seed: 3, hop: k < 1 ? Math.abs(Math.sin(t * 7)) * 8 : 0 });
+      D.label(ctx, 'mane', 1010, 150, 52, clamp((lt - 0.4) / 0.5), '#E8743B');
+    },
+  },
+  tail: {
+    bg: 'bg-meadow', cam: [1.02, 1.1, 640, 380],
+    draw(ctx, t, lt) {
+      // Leo looks back at his tail and swishes it on every "swish".
+      const sw = sinceWord(/^swish/i, t, 0.5);
+      const r = posed(ctx, t, [[0, 'lion-tail'], ...(sw >= 0 && sw < 0.25 ? [[t - sw, 'lion-stand']] : [])], { x: 640, y: 590, h: 380, seed: 2, rot: sw >= 0 ? Math.sin(sw * Math.PI * 4) * 0.02 : 0 }, 0.1);
+      if (sw >= 0 && r) D.drawWind(ctx, r.x - r.w * 0.55, r.y - r.h * 0.9, t);
+      D.label(ctx, 'tail', 1010, 150, 52, clamp((lt - 0.4) / 0.5), '#8A5CF6');
+    },
+  },
+  paws: {
+    bg: 'bg-savanna', cam: [1.0, 1.04, 640, 370],
+    camAt: countCam,
+    draw(ctx, t, lt, sc, seg) {
+      const X = 640, Y = 505, HH = 390, walkEnd = 3.4;
+      // Leo walks in, then lifts a paw on each "pat".
+      const walking = lt < walkEnd, u = clamp(lt / walkEnd);
+      const x = lerp(-280, X, 1 - (1 - u) * (1 - u));
+      const step = (lt % 0.4) / 0.4, pat = sinceWord(/^pat/i, t, 0.4);
+      let pose = 'lion-stand', hop = 0;
+      if (walking && u < 0.97) { pose = Math.floor(lt / 0.4) % 2 ? 'lion-walk' : 'lion-stand'; hop = Math.sin(step * Math.PI) * 8; }
+      else if (pat >= 0) { pose = 'lion-walk'; hop = Math.sin(clamp(pat / 0.3) * Math.PI) * 8; }
+      character(ctx, t, { pose, blinkPose: pose === 'lion-stand' ? 'lion-blink' : null, x, y: Y, h: HH, seed: 2, hop });
+      if (pat >= 0.25) dust(ctx, x + 120, Y, pat - 0.25);
+      if (pose === 'lion-stand') countBubbles(ctx, t, sc, seg, X);
+    },
+  },
+  family: {
+    bg: 'bg-savanna', cam: [1.0, 1.05, 640, 380],
+    draw(ctx, t, lt, sc) {
+      character(ctx, t, { pose: 'lion-stand', blinkPose: 'lion-blink', x: 400, y: 590, h: 360, seed: 2 });
+      character(ctx, t, { pose: 'lioness', x: 910, y: 592, h: 320, seed: 3 });
+      // The cubs pop up when Ollie says "baby lions".
+      const babySeg = segWhere(sc, /baby/i);
+      const at = babySeg ? (babySeg.words.find(w => /baby/i.test(w.word))?.start ?? babySeg.start) : sc.start + 4;
+      const k = outBack(clamp((t - at) / 0.5));
+      if (k > 0) {
+        character(ctx, t, { pose: 'lion-cub', x: 600, y: 600, h: 170 * k, seed: 4, flip: true, hop: Math.abs(Math.sin(t * 3)) * 10 });
+        character(ctx, t, { pose: 'lion-cub', x: 720, y: 605, h: 160 * k, seed: 5, hop: Math.abs(Math.sin(t * 3 + 1.5)) * 10 });
+      }
+      for (let i = 0; i < 5; i++) {
+        const u = (lt * 0.3 + i / 5) % 1;
+        ctx.save(); ctx.globalAlpha = (1 - u) * clamp(lt - 1.5); D.drawHeart(ctx, 560 + i * 40 + Math.sin(u * 6 + i) * 18, 300 - u * 180, 20); ctx.restore();
+      }
+      D.label(ctx, 'pride', 640, 90, 56, clamp((lt - 0.4) / 0.5), '#E8743B');
+    },
+  },
+  sleep: {
+    bg: 'bg-tree', cam: [1.02, 1.08, 560, 400],
+    draw(ctx, t, lt, sc, seg) {
+      // Leo naps in the shade; he does a big yawn while Ollie asks the children to yawn.
+      const yawnSeg = segWhere(sc, /can you yawn/i);
+      const next = yawnSeg && sc.segs[sc.segs.indexOf(yawnSeg) + 1];
+      const yawning = yawnSeg && t >= yawnSeg.start + 0.8 && t < (next ? next.start : sc.end);
+      const breathe = 1 + Math.sin(t * 2 * Math.PI / 3.6) * 0.02;
+      const r = posed(ctx, t, [[0, 'lion-sleep'], ...(yawning ? [[yawnSeg.start + 0.8, 'lion-yawn']] : next && t >= next.start ? [[next.start, 'lion-sleep']] : [])],
+        { x: 520, y: 590, h: yawning ? 300 : 270, seed: 2, sy: breathe }, 0.3);
+      if (!yawning && r) sleepyZ(ctx, r.x + r.w * 0.3, r.y - r.h * 0.85, t);
+    },
+  },
+  cub: {
+    bg: 'bg-meadow', cam: [1.0, 1.05, 660, 380],
+    draw(ctx, t, lt, sc) {
+      character(ctx, t, { pose: 'lion-stand', blinkPose: 'lion-blink', x: 420, y: 590, h: 360, seed: 2 });
+      // The cub tumbles in from the right, then rolls again on "tumble".
+      const k = ease(clamp((lt - 0.6) / 2.2));
+      const tumbleAt = sinceWord(/^tumble/i, t, 1.0);
+      const spin = k < 1 ? -k * Math.PI * 4 : tumbleAt >= 0 ? -ease(tumbleAt) * Math.PI * 2 : 0;
+      tumble(ctx, t, 'lion-cub', lerp(1450, 860, k), 595, 230, spin, k < 1 ? Math.abs(Math.sin(k * Math.PI * 4)) * 16 : tumbleAt >= 0 ? Math.sin(tumbleAt * Math.PI) * 30 : 0);
+      for (let i = 0; i < 5; i++) {
+        const u = (lt * 0.3 + i / 5) % 1;
+        ctx.save(); ctx.globalAlpha = (1 - u) * clamp(lt - 3); D.drawHeart(ctx, 600 + i * 30 + Math.sin(u * 6 + i) * 18, 330 - u * 200, 22); ctx.restore();
+      }
+      D.label(ctx, 'cub', 1010, 190, 52, clamp((lt - 2.2) / 0.5), '#E85D9E');
+    },
+  },
   recap: {
     bg: 'bg-sunset', cam: [1.0, 1.03, 640, 360],
     draw(ctx, t, lt, sc, seg) {
       const n = seg.recap || 0;
-      const poses = ['elephant-stand', 'elephant-trunk-up', 'elephant-ears', 'elephant-stomp'];
+      const poses = A.recap;
       (ep.recap_items || []).forEach((title, i) => {
         if (i + 1 > n) return;
         const s0 = sc.segs.find(s => s.recap === i + 1);
@@ -455,7 +587,7 @@ const SCENES = {
     draw(ctx, t, lt) {
       const waving = Math.floor(lt / 3) % 2 === 1;
       if (waving && !OWL_RIG) character(ctx, t, { pose: 'owl-wave', x: 400, y: 590, h: 370, seed: 1 }); else owl(ctx, t, 400, 590, 370);
-      character(ctx, t, { pose: 'elephant-trunk-up', x: 880, y: 590, h: 360, seed: 2, rot: Math.sin(t * 1.8) * 0.025 });
+      character(ctx, t, { pose: A.outro, x: 880, y: 590, h: A.outro === 'lion-front' ? 330 : 360, seed: 2, rot: Math.sin(t * 1.8) * 0.025 });
       D.bigWord(ctx, 'Bye-bye!', 640, 100, 90, (lt - 3) / 1.2, t, { fill: 'rainbow' });
     },
   },

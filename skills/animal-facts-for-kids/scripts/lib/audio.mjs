@@ -221,20 +221,22 @@ export function mixSoundtrack({ ep, timeline, outDir, skillRoot, audioLib, targe
   if (ep.animal.soundFile) {
     animalSound = path.join(outDir, 'animal-real.wav');
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.resolve(skillRoot, ep.animal.soundFile), '-af',
-      'silenceremove=start_periods=1:start_threshold=-40dB,atrim=0:3,afade=t=out:st=2.6:d=0.4,loudnorm=I=-18:TP=-2,aresample=44100', '-ac', '2', animalSound]);
+      'silenceremove=start_periods=1:start_threshold=-40dB,atrim=0:3,afade=t=in:d=0.08,afade=t=out:st=2.6:d=0.4,loudnorm=I=-18:TP=-2,aresample=44100', '-ac', '2', animalSound]);
   } else animalSound = synthAnimalSound(ep.animal.sound, path.join(outDir, `animal-${ep.animal.sound}.wav`));
+  // animal.soundVolume (default 1) softens a recording that is too strong for toddlers.
+  const soundVol = ep.animal.soundVolume ?? 1;
   const boing = path.join(audioLib, 'ez-boings', 'bing_01_0.mp3');
   const pop = path.join(audioLib, 'ez-boings', 'bing_02.mp3');
   for (const s of timeline.segs) {
     if (s.audio) add(s.audio, s.start, 1.0);
-    if (s.sound === 'animal') add(animalSound, s.start, 0.9);
+    if (s.sound === 'animal') add(animalSound, s.start, 0.9 * soundVol);
   }
   // Gentle cues: a boing on the reveal and soft pops on each counted leg.
   const reveal = timeline.segs.find(s => s.scene === 'reveal');
   if (reveal && fs.existsSync(boing)) add(boing, reveal.start - 0.25, 0.35);
   for (const s of timeline.segs) if (s.count && fs.existsSync(pop)) add(pop, s.start, 0.3);
   // Same placeholder call on the reveal, so the sound is tied to the animal.
-  if (reveal) add(animalSound, reveal.speechEnd + 0.05, 0.45);
+  if (reveal) add(animalSound, reveal.speechEnd + 0.05, 0.45 * soundVol);
 
   const voiceMix = labels.length
     ? `${labels.join('')}amix=inputs=${labels.length}:normalize=0:dropout_transition=0,apad=whole_dur=${timeline.duration}[voice]`

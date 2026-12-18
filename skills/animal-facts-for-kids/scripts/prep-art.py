@@ -18,11 +18,12 @@ VARIANTS = {
     'owl-blink': ('owl-front', [(0.10, 0.16, 0.90, 0.44)]),
     'owl-talk': ('owl-front', [(0.36, 0.30, 0.64, 0.50)]),
     'elephant-blink': ('elephant-stand', [(0.55, 0.12, 0.92, 0.48)]),
+    'lion-blink': ('lion-stand', [(0.60, 0.15, 0.97, 0.52)]),
 }
 
 
 # Poses whose small separate pieces are part of the drawing (water drops, stomp sparkle).
-KEEP_EXTRAS = {'elephant-spray', 'elephant-stomp'}
+KEEP_EXTRAS = {'elephant-spray', 'elephant-stomp', 'lion-roar'}
 
 
 def cutout(path):
@@ -34,6 +35,11 @@ def cutout(path):
     lab, _ = ndimage.label(near_white)
     border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
     bg = np.isin(lab, border[border > 0])
+    # Background fenced in by the drawing (e.g. inside a curled tail): large enclosed white patches.
+    # Small ones (eye shines, highlights) stay.
+    areas = ndimage.sum(near_white, lab, range(1, lab.max() + 1))
+    big = [i + 1 for i, a in enumerate(areas) if a > 0.004 * h * w]
+    bg |= np.isin(lab, big)
     fg = ~bg
     # Keep the character plus small parts near it (water drops, sparkles); drop
     # slivers of neighbouring images that touch the frame edge.

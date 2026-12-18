@@ -18,7 +18,8 @@
     "inner": "#F6D9A8",
     "sound": "roar",
     "soundFile": "assets/sounds/lion-roar.mp3",
-    "soundCredit": "TODO: credit for the lion roar recording"
+    "soundCredit": "Lion roar: pwlpl via Pixabay, Pixabay Content License",
+    "soundVolume": 0.65
   },
   "facts_checked": [
     {
@@ -119,6 +120,11 @@
       "pause": 0.6,
       "label": "ROAR!",
       "seed": 1
+    },
+    {
+      "scene": "roar",
+      "sound": "animal",
+      "dur": 2.6
     },
     {
       "scene": "roar",

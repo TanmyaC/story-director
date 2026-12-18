@@ -1,0 +1,47 @@
+{
+  "aligned": {
+    "lion-blink": 14.01
+  },
+  "poses": {
+    "lion-blink": {
+      "w": 653,
+      "h": 638
+    },
+    "lion-cub": {
+      "w": 486,
+      "h": 494
+    },
+    "lion-front": {
+      "w": 549,
+      "h": 650
+    },
+    "lion-roar": {
+      "w": 728,
+      "h": 647
+    },
+    "lion-sleep": {
+      "w": 701,
+      "h": 490
+    },
+    "lion-stand": {
+      "w": 653,
+      "h": 638
+    },
+    "lion-tail": {
+      "w": 663,
+      "h": 586
+    },
+    "lion-walk": {
+      "w": 654,
+      "h": 599
+    },
+    "lion-yawn": {
+      "w": 745,
+      "h": 520
+    },
+    "lioness": {
+      "w": 881,
+      "h": 662
+    }
+  }
+}
