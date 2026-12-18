@@ -124,8 +124,38 @@ function wingAngle(t) {
   if (s && /!/.test(s.say || '') && !s.sound) a = Math.max(a, 45 * Math.abs(Math.sin((t - s.start) * Math.PI * 3)) * (1 - (t - s.start) / 1.2));
   return a;
 }
+// Gentle gestures, started by the word Ollie is saying. `side`: which wing (as seen on screen).
+// The animal stands to Ollie's right in every scene he shares with it, so he points with the right wing.
+const GESTURES = [
+  { re: /^(hello|friends|bye)$/, kind: 'wave', side: 'right', dur: 1.6 },
+  { re: /^elephant$/, scene: 'reveal', kind: 'point', side: 'right', dur: 1.5 },
+  { re: /^(yay|great)$/, kind: 'cheer', side: 'both', dur: 1.2 },
+  { re: /^thank$/, kind: 'open', side: 'both', dur: 1.6 },
+  { re: /^who$/, scene: 'outro', kind: 'shrug', side: 'both', dur: 1.4 },
+];
+let GESTURE_EVENTS = null;
+function gestureAt(t) {
+  GESTURE_EVENTS ??= timeline.segs.flatMap(sg => (sg.words || []).flatMap(w => {
+    const word = w.word.toLowerCase().replace(/[^a-z]/g, '');
+    const g = GESTURES.find(g => g.re.test(word) && (!g.scene || g.scene === sg.scene));
+    return g ? [{ ...g, start: w.start }] : [];
+  })).filter((e, i, all) => !all.slice(0, i).some(p => p.kind === e.kind && e.start - p.start < p.dur)); // one gesture at a time
+  return GESTURE_EVENTS.find(e => t >= e.start && t < e.start + e.dur) || null;
+}
+// Wing angle for one side: the idle/talking movement, blended into the gesture when there is one.
+function gestureWing(t, side, base) {
+  const g = gestureAt(t);
+  if (!g || (g.side !== 'both' && g.side !== side)) return base;
+  const dt = t - g.start, env = ease(clamp(dt / 0.25)) * ease(clamp((g.dur - dt) / 0.3));
+  const target = g.kind === 'wave' ? 97 + 18 * Math.sin(dt * Math.PI * 2 * 2.2)
+    : g.kind === 'point' ? 86 + 3 * Math.sin(dt * 5)
+    : g.kind === 'cheer' ? 55 + 12 * Math.abs(Math.sin(dt * Math.PI * 3))
+    : g.kind === 'open' ? 42 + 4 * Math.sin(dt * 4)
+    : 30 + 6 * Math.sin(Math.min(dt, 0.6) * Math.PI / 0.6); // shrug
+  return lerp(base, target, env);
+}
 // Ollie built from body + two wings (scripts/rig-wings.py), so the wings can move.
-function owlRigged(ctx, t, face, x, y, h, { lift = 0, alpha = 1, wing = 0 }) {
+function owlRigged(ctx, t, face, x, y, h, { lift = 0, alpha = 1, wing = 0, gestures = true }) {
   const body = IMG[`owl-body-${face.replace('owl-', '')}`] || IMG['owl-body-front'];
   const k = h / body.height, w = body.width * k;
   shadow(ctx, x, y, w, lift);
@@ -138,7 +168,8 @@ function owlRigged(ctx, t, face, x, y, h, { lift = 0, alpha = 1, wing = 0 }) {
   ctx.drawImage(body, 0, 0, w, h);
   for (const [side, sign, dt] of [['Left', 1, 0], ['Right', -1, 0.04]]) {
     const [px, py] = OWL_RIG[`pivot${side}`];
-    const a = (typeof wing === 'function' ? wing(t - dt) : wing) * Math.PI / 180;
+    const base = typeof wing === 'function' ? wing(t - dt) : wing;
+    const a = (gestures ? gestureWing(t, side.toLowerCase(), base) : base) * Math.PI / 180;
     ctx.save(); ctx.translate(px * w, py * h); ctx.rotate(sign * a); ctx.translate(-px * w, -py * h);
     ctx.drawImage(IMG[`owl-wing-${side.toLowerCase()}`], 0, 0, w, h);
     ctx.restore();
@@ -412,7 +443,7 @@ const SCENES = {
     bg: 'bg-sunset', cam: [1.0, 1.05, 640, 380],
     draw(ctx, t, lt) {
       const waving = Math.floor(lt / 3) % 2 === 1;
-      if (waving) character(ctx, t, { pose: 'owl-wave', x: 400, y: 590, h: 370, seed: 1 }); else owl(ctx, t, 400, 590, 370);
+      if (waving && !OWL_RIG) character(ctx, t, { pose: 'owl-wave', x: 400, y: 590, h: 370, seed: 1 }); else owl(ctx, t, 400, 590, 370);
       character(ctx, t, { pose: 'elephant-trunk-up', x: 880, y: 590, h: 360, seed: 2, rot: Math.sin(t * 1.8) * 0.025 });
       D.bigWord(ctx, 'Bye-bye!', 640, 100, 90, (lt - 3) / 1.2, t, { fill: 'rainbow' });
     },

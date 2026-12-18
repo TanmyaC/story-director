@@ -41,7 +41,9 @@ character sheets as references. Layout per animal:
 Run `python3 -I scripts/prep-art.py art/<animal>` to make clean cutouts in `art/<animal>/cut/` (props from `props/` go to `cut-props/`).
 Then run `python3 -I scripts/rig-wings.py art/<animal>` (needs `pip install opencv-python-headless`) so Ollie can flap his
 wings: it splits owl-front into body + two wings. He then sways them idly, gestures while he talks, flaps fast at the start
-of excited lines ("...!") and dances to the beat in the song. Without these files he is drawn as one still picture.
+of excited lines ("...!") and dances to the beat in the song. He also makes gentle gestures set off by words
+(wave on "hello/friends/bye", point at the animal on its name in the reveal, cheer on "yay/great", open wings on
+"thank", shrug on "who"): edit `GESTURES` in `render-storybook.mjs` for a new animal or script. Without these files he is drawn as one still picture.
 Run `python3 -I scripts/rig-ears.py art/<animal>` to split the ears off the `elephant-ears` pose so they flap
 (gently all the time, big flaps after "flap"), and `python3 -I scripts/free-butterflies.py art/<animal>` to lift
 painted butterflies out of a background (sky painted back in `backgrounds-hd/<bg>-clean.jpg`) so they flutter around.
